@@ -20,6 +20,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import agent
 import ai
+import docimport
 import extract
 import redline
 import store
@@ -595,6 +596,41 @@ class Handler(BaseHTTPRequestHandler):
             shop['stall'] = mkt['name'] + (f" · {shop['stallNo']} 号摊位" if shop.get('stallNo') else '')
             store.save(shop)
             return self.send_json(200, owner_view(shop))
+        if path == '/api/import':
+            self.need_staff()
+            body = self.body(limit=30 * 1024 * 1024)
+            files = body.get('files')
+            if not isinstance(files, list) or not files:
+                raise Error(400, '先选择要导入的文件')
+            if len(files) > docimport.MAX_FILES:
+                raise Error(400, f'一次最多导入 {docimport.MAX_FILES} 个文件')
+            text, results = docimport.read_files(files)
+            ok_files = [r for r in results if r.get('ok')]
+            if not ok_files:
+                reason = '；'.join(f"{r['name']}：{r.get('error') or '没读出来'}" for r in results[:3])
+                raise Error(400, '没能从文件里读出文字 — ' + reason)
+            started = body.get('startedAt')
+            started = started if isinstance(started, int) and now_ms() - 7_200_000 < started <= now_ms() else now_ms()
+            draft, issues, meta = extract.build_from_material(text, use_ai=body.get('useAI', True) is not False)
+            sentences = extract.sentences_from_draft(draft)
+            a = self.actor()
+            mid = v2.markets()[0]['id']
+            if a['userId']:
+                u = next((x for x in v2.users() if x['id'] == a['userId']), None)
+                if u:
+                    mid = u.get('marketId') or mid
+            mkt = v2.market(mid)
+            meta['files'] = [{'name': r['name'], 'chars': r.get('chars', 0), 'note': r.get('note', '')} for r in ok_files]
+            meta['skipped'] = [{'name': r['name'], 'error': r.get('error')} for r in results if not r.get('ok')]
+            shop = {**draft, 'id': store.new_id(), 'status': 'draft', 'sample': False, 'createdAt': now_ms(),
+                    'startedAt': started, 'sentences': sentences, 'source': meta, 'issues': issues,
+                    'banner': None, 'bannerAI': False, 'timing': None, 'publishedAt': None,
+                    'ownerId': a['userId'], 'marketId': mid, 'marketName': mkt['name']}
+            shop['stall'] = mkt['name'] + (f" · {shop['stallNo']} 号摊位" if shop.get('stallNo') else '')
+            store.save(shop)
+            view = owner_view(shop)
+            view['import'] = {'files': meta['files'], 'skipped': meta['skipped']}
+            return self.send_json(200, view)
         if path == '/api/admin/owners':
             if not v2.is_admin(self.actor()):
                 raise Error(403, '需要运营方权限')

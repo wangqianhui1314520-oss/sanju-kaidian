@@ -60,6 +60,7 @@ python -B -X utf8 server.py --port 8830
 | GET | `/api/demo` | 样例三句话与样例店铺 |
 | GET | `/api/shop/{id}/reservations` | 本店留货单 |
 | POST | `/api/draft` | `{sentences[≤3], startedAt, useAI}` → 生成草稿店铺（AI 或规则整理） |
+| POST | `/api/import` | `{files:[{name, data(base64)}≤8], startedAt, useAI}` → 读文件（docx/xlsx/pptx/pdf/图片 OCR/txt/csv/json/html/zip）→ AI 分析生成草稿店铺，返回同 `/api/draft` + `import:{files, skipped}` |
 | POST | `/api/shop/{id}/save` | 保存店名、介绍、出摊时间、付款方式、商品、常见问题 |
 | POST | `/api/shop/{id}/art` | AI 配图：`{targets[], banner}` → `{art: {generated, failed, model, ms}}` |
 | POST | `/api/shop/{id}/photo` | 上传实拍：`{index, dataUrl}`（≤6MB，png/jpeg/webp） |

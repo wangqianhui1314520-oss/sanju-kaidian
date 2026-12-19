@@ -55,6 +55,18 @@
             <div class="say-box"><textarea id="s2" rows="2" maxlength="300" placeholder="例：周五到周日 14:00–21:00 出摊，微信支付宝都行，下雨不出摊。"></textarea><button class="mic hidden" type="button" data-for="s2" aria-label="语音说第三句"></button></div>
           </div>
         </div>
+        <div class="import-box" id="importBox">
+          <div class="import-head">
+            <b>有现成资料？直接导入，AI 读完自动开店</b>
+            <span class="muted">Word / Excel / PPT / PDF / 图片 / txt / md / csv / json / html / zip，可一次选多个</span>
+          </div>
+          <input type="file" id="importFiles" multiple hidden>
+          <div class="import-drop" id="importDrop" tabindex="0" role="button" aria-label="选择或拖入资料文件，AI 自动分析开店">
+            <span class="import-icon" aria-hidden="true">📄</span>
+            <span id="importHint">点这里选文件，或把文件拖到这里 —— AI 读完自动整理成店铺，再由你核对上线</span>
+          </div>
+          <p class="gen-status hidden" id="importStatus" role="status"></p>
+        </div>
         <div class="fill"><span>试试样例：</span><span class="fill-chips" id="sampleChips"></span></div>
         <div class="go">
           <button class="btn primary big" id="btnGen" type="button">生成我的店铺</button>

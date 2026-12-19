@@ -615,6 +615,72 @@ def build(sentences, use_ai=True):
     return draft, issues, meta
 
 
+# ---------- 导入资料（任何格式的文件读成文字后，AI 分析开店） ----------
+
+IMPORT_SYSTEM = """你是「三句开店」的开店助手，帮黎黄陂路 OPC 市集的摊主，把一份店铺资料（价目表、菜单、店铺介绍、宣传单、聊天记录等）整理成店铺资料。
+硬性规则：
+1. 只用资料里写到的信息。资料没说的就留空（字符串给 ""，数字给 null，列表给 []），不补充、不猜测。资料里的宣传语和夸张说法（“最好吃”“祖传秘方”“全网第一”等）不要照抄。
+2. 价格必须是资料里出现过的数字；“58元起”写 price=58、priceNote="起"；“三盆30元”这类组合价写进对应商品的 deal。资料里列出的商品和价格要尽量列全，一个商品一条。
+3. 商品描述 desc 不超过 30 个字，只写资料里的事实（做法、规格、口味、用时等），不要重复商品名和价格；资料没有可写的就给 ""。禁止“最、第一、唯一、顶级、极品、绝对、完美、100%、全网、秒杀、必买、爆款”等绝对化或夸大用语，禁止功效、治疗、养生类说法；资料没提“手工、祖传、秘方、正宗、天然、现做、非遗、独家、新鲜、健康”就不能写。
+4. 每个商品的 quote 必须原样摘自资料（连续的一段，一个字都不改）。
+5. 店名：资料有就用；没有就用“称呼+主营”组成（如“老周糖画”），并把 shopNameSuggested 设为 true。
+6. category 只能从 [小吃饮品, 手作文创, 花草绿植, 书画文具, 服饰配件, 生活杂货] 选一个。
+7. hours 用 24 小时制：[{"days":[周一=1…周日=7 的整数；资料没说哪几天给 null],"start":"HH:MM","end":"HH:MM"}]；“周一休息”要从天数里去掉。
+8. payment 只能从 [微信, 支付宝, 现金, 扫码, 银行卡, 数字人民币] 里选资料提到的。
+9. notes 写资料里的规矩和服务（如“下雨天不出摊”“自带杯子减2元”“盖章免费”），每条不超过 20 字，保留原意；免费的服务写进 notes，不要当商品；休息日已经体现在 hours 里，不必再写进 notes。
+10. faq 写 6–10 条顾客最可能问的问题，答案只能用资料里的事实，口语、简短；资料里找不到答案的问题不要写。
+11. intro 用第三人称一句话介绍摊主和小摊，不超过 40 字，只写资料里的事实。
+只输出 JSON：
+{"shopName":"","shopNameSuggested":false,"owner":"","category":"","intro":"","stallNo":"","products":[{"name":"","price":null,"unit":"","priceNote":"","deal":"","desc":"","quote":""}],"hours":[{"days":null,"start":"","end":""}],"payment":[],"notes":[],"faq":[{"q":"","a":""}]}"""
+
+
+def sentences_from_draft(d):
+    """把核对后的草稿整理成三句话（写明来自导入资料），用于展示和后续追问。"""
+    s1 = ((f"我是{d['owner']}，" if d.get('owner') else '') + (d.get('intro') or '')).strip('，')
+    items = []
+    for p in d.get('products', []):
+        if not p.get('name'):
+            continue
+        price = '' if p.get('price') is None else ' ' + fmt_num(p['price']) + ' 元' + (p.get('priceNote') or '')
+        items.append(p['name'] + price)
+    s2 = '卖：' + '、'.join(items) if items else ''
+    tail = []
+    if d.get('hoursText'):
+        tail.append('出摊时间：' + d['hoursText'])
+    if d.get('payment'):
+        tail.append('付款：' + '、'.join(d['payment']))
+    if d.get('notes'):
+        tail.append('须知：' + '；'.join(d['notes']))
+    s3 = '；'.join(tail)
+    return [s1[:300], s2[:300], s3[:300]]
+
+
+def build_from_material(material, use_ai=True):
+    """导入的资料（纯文本）→ (草稿, 问题清单, 元信息)。核对和红线都拿资料原文逐项对照。"""
+    material = soft(material).strip()[:20000]
+    started = time.time()
+    meta = {'source': 'rule', 'model': None, 'aiError': None, 'import': True}
+    lines = [ln.strip() for ln in material.splitlines() if ln.strip()]
+    try:
+        base = rule_extract(lines[:80] or [material])
+    except Exception:  # noqa: BLE001 — 规则兜底失败也不影响 AI 路径
+        base = {'shopName': '我的小摊', 'shopNameSuggested': True, 'owner': '', 'category': '生活杂货',
+                'intro': '', 'stallNo': '', 'products': [], 'hours': [], 'payment': [], 'notes': [], 'faq': []}
+    draft = base
+    if use_ai and ai.configured():
+        user = '摊主提供的店铺资料（从文件导入，原文如下）：\n' + material
+        try:
+            data, model = ai.chat_json(IMPORT_SYSTEM, user, max_tokens=3000, timeout=60)
+            draft = _from_ai(data, base)
+            meta.update(source='ai', model=model)
+        except ai.AIError as e:
+            meta['aiError'] = str(e)
+    draft, issues = verify(draft, [material])
+    finalize(draft)
+    meta['ms'] = int((time.time() - started) * 1000)
+    return draft, issues, meta
+
+
 def review(shop):
     """上线前再查一遍摊主亲手改过的字：只拦绝对化和夸大说法（摊主自己补充的事实算数）。"""
     issues = []

@@ -133,6 +133,60 @@
       .then(() => { $('btnGen').disabled = false; });
   });
 
+  /* ---------- 导入资料：任何格式的文件 → AI 分析开店 ---------- */
+  const IMPORT_MAX = 8;
+  function readAsBase64(file) {
+    return new Promise((resolve, reject) => {
+      const fr = new FileReader();
+      fr.onload = () => {
+        const s = String(fr.result || '');
+        resolve(s.indexOf(',') >= 0 ? s.slice(s.indexOf(',') + 1) : s);
+      };
+      fr.onerror = () => reject(new Error('读不了这个文件：' + file.name));
+      fr.readAsDataURL(file);
+    });
+  }
+  function importFiles(fileList) {
+    const files = Array.from(fileList || []).slice(0, IMPORT_MAX);
+    if (!files.length) return;
+    startTimer();
+    const useAI = $('useAI').checked;
+    setStatus($('importStatus'), '<span class="spinner"></span>' +
+      (useAI ? '正在读文件、让 AI 从资料里整理店铺（约 10–20 秒）…' : '正在按规则读文件、整理店铺…'));
+    $('importDrop').classList.add('busy');
+    Promise.all(files.map((f) => readAsBase64(f).then((data) => ({ name: f.name, data }))))
+      .then((payload) => S.api('/api/import', { files: payload, useAI, startedAt: state.startedAt }))
+      .then((shop) => {
+        $('importStatus').className = 'gen-status hidden';
+        $('importDrop').classList.remove('busy');
+        const ss = shop.sentences || [];
+        ['s0', 's1', 's2'].forEach((id, i) => { $(id).value = ss[i] || ''; });
+        state.editing = false;
+        openCheck(shop);
+        const imp = shop.import || {};
+        S.toast('已从「' + (imp.files || []).map((x) => x.name).join('、') + '」整理出店铺草稿，请核对');
+        if (imp.skipped && imp.skipped.length) {
+          S.toast('有 ' + imp.skipped.length + ' 个文件没读出来：' + imp.skipped.map((x) => x.name).join('、'), true);
+        }
+      })
+      .catch((e) => {
+        $('importDrop').classList.remove('busy');
+        setStatus($('importStatus'), esc(e.message), true);
+      });
+  }
+  $('importDrop').addEventListener('click', () => $('importFiles').click());
+  $('importDrop').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('importFiles').click(); }
+  });
+  $('importFiles').addEventListener('change', (e) => { importFiles(e.target.files); e.target.value = ''; });
+  ['dragenter', 'dragover'].forEach((ev) => $('importDrop').addEventListener(ev, (e) => {
+    e.preventDefault(); $('importDrop').classList.add('over');
+  }));
+  ['dragleave', 'drop'].forEach((ev) => $('importDrop').addEventListener(ev, (e) => {
+    e.preventDefault(); $('importDrop').classList.remove('over');
+  }));
+  $('importDrop').addEventListener('drop', (e) => { importFiles(e.dataTransfer && e.dataTransfer.files); });
+
   function openCheck(shop) {
     state.shop = shop;
     setStep('check');
@@ -151,11 +205,13 @@
     const src = state.shop.source || {}, tag = $('srcTag');
     if (src.source === 'ai') {
       tag.className = 'src';
-      tag.textContent = 'AI 整理 · ' + src.model + ' · ' + ((src.ms || 0) / 1000).toFixed(1) + ' 秒';
+      tag.textContent = (src.import ? 'AI 读文件整理 · ' : 'AI 整理 · ') + src.model + ' · ' + ((src.ms || 0) / 1000).toFixed(1) + ' 秒';
     } else {
       tag.className = 'src rule';
-      tag.textContent = src.aiError ? `云端模型${src.aiError}，已用规则整理` : '规则整理';
+      tag.textContent = src.aiError ? `云端模型${src.aiError}，已用规则整理` : (src.import ? '规则整理（读文件）' : '规则整理');
     }
+    const files = (src.files || []).map((f) => f.name).join('、');
+    tag.title = files ? '导入的文件：' + files : '';
   }
 
   function liveWarnings(s) {
@@ -400,6 +456,8 @@
   });
   $('btnAgain').addEventListener('click', () => {
     ['s0', 's1', 's2'].forEach((id) => { $(id).value = ''; });
+    $('importStatus').className = 'gen-status hidden';
+    $('importDrop').classList.remove('busy');
     state.shop = null;
     state.editing = false;
     resetTimer();
