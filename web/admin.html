@@ -5,8 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>运营方管理台 · 三句开店</title>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<script src="/assets/theme-init.js"></script>
 <link rel="stylesheet" href="/assets/base.css">
 <link rel="stylesheet" href="/assets/v2.css">
+<link rel="stylesheet" href="/assets/theme.css">
 </head>
 <body>
 <div class="login-box hidden" id="loginBox">
@@ -24,7 +26,7 @@
 <div class="admin-wrap hidden" id="console">
   <div class="admin-top">
     <h1>市集运营方管理台</h1>
-    <span><span class="who-chip" id="whoChip"></span> <button class="btn small" id="logoutBtn" type="button">退出</button>
+    <span><span class="who-chip" id="whoChip"></span> <button class="theme-btn" type="button" data-theme-toggle>切换深色</button> <button class="btn small" id="logoutBtn" type="button">退出</button>
       <a class="btn small" href="/market" target="_blank" rel="noopener">市集总览 ↗</a></span>
   </div>
   <div class="stat-grid" id="statGrid"></div>

@@ -1,0 +1,125 @@
+/* 三句开店 · 浅色/深色双主题
+   theme-init.js 按「手动选择 > 系统偏好」在 <html> 上写 data-theme；这里只认 data-theme="dark"。
+   深色下品牌色拆成两套：--t 系列走亮色（做文字、描边、渐变），--t-btn 系列走深色（做白字按钮底）。 */
+
+/* ---------- 切换按钮（五个页面通用） ---------- */
+.theme-btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--card);
+  color: var(--ink-2); border-radius: 999px; padding: 5px 12px; font-size: 13px; font-weight: 600; cursor: pointer;
+  white-space: nowrap; text-decoration: none; }
+.theme-btn:hover { border-color: var(--brick-2); color: var(--brick); }
+.theme-btn::before { content: ""; width: 11px; height: 11px; border-radius: 50%; background: var(--gold);
+  box-shadow: inset -3px -2px 0 0 var(--card); }
+:root[data-theme="dark"] .theme-btn::before { background: #cdd6ff; }
+.theme-btn.on-hero { background: rgba(0, 0, 0, .28); border-color: rgba(255, 255, 255, .4); color: #fff; }
+.theme-btn.on-hero:hover { border-color: #fff; color: #fff; }
+.theme-btn.on-hero::before { box-shadow: inset -3px -2px 0 0 rgba(0, 0, 0, .35); }
+.m-theme { margin: 14px 0 0; }
+.trace-head { flex-wrap: wrap; }
+
+/* ---------- 深色变量 ---------- */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #f4ebe2; --ink-2: #d9c9bb; --muted: #a9978b; --line: #3b302a; --line-2: #2f2621;
+  --paper: #1a1512; --card: #231c18; --brick: #c4502f; --brick-2: #e0703f; --brick-soft: #38211a;
+  --gold: #f0b75a; --green: #57bd88; --green-soft: #1c3326; --amber-soft: #3a2c15; --amber-ink: #f6c96e;
+  --red: #f0735f; --red-soft: #3a1f1b; --blue: #7fa8f5;
+  --shadow-s: 0 1px 2px rgba(0, 0, 0, .4), 0 2px 8px rgba(0, 0, 0, .3);
+  --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 30px rgba(0, 0, 0, .38);
+  --t: #f08a5d; --t-2: #f6b48f; --t-soft: #34231c; --t-ink: #ffd6c2; --t-deep: #ffb596;
+  --t-btn: #b4442a; --t-btn-2: #d8623e;
+}
+
+/* 六套店铺色板的深色版：文字提亮，底色压暗，白字按钮底保持深色 */
+:root[data-theme="dark"] .theme-amber  { --t: #f59a4a; --t-2: #f8c078; --t-soft: #35251a; --t-ink: #ffd8b0; --t-deep: #ffbe85; --t-btn: #b4530f; --t-btn-2: #d4500f; }
+:root[data-theme="dark"] .theme-teal   { --t: #4fc3cc; --t-2: #8fdcd8; --t-soft: #163032; --t-ink: #b9ece9; --t-deep: #7fd6d2; --t-btn: #0d7a87; --t-btn-2: #2f9aa3; }
+:root[data-theme="dark"] .theme-green  { --t: #6fc77d; --t-2: #a6dc7f; --t-soft: #1a3020; --t-ink: #c4ecc0; --t-deep: #93d98f; --t-btn: #2f8a3e; --t-btn-2: #4aa356; }
+:root[data-theme="dark"] .theme-indigo { --t: #8ea0f5; --t-2: #b5c2fa; --t-soft: #1d2240; --t-ink: #cdd6ff; --t-deep: #a3b3fa; --t-btn: #3b55c9; --t-btn-2: #5468d6; }
+:root[data-theme="dark"] .theme-rose   { --t: #f47a9f; --t-2: #f9a8c0; --t-soft: #3a1c26; --t-ink: #ffd0de; --t-deep: #f995b3; --t-btn: #c2285e; --t-btn-2: #d84574; }
+:root[data-theme="dark"] .theme-slate  { --t: #a9b8c4; --t-2: #c6d1da; --t-soft: #232a30; --t-ink: #d5dee6; --t-deep: #bcc8d2; --t-btn: #4f5b66; --t-btn-2: #66737f; }
+
+/* ---------- 公共组件 ---------- */
+:root[data-theme="dark"] body { background: var(--paper); color: var(--ink); }
+:root[data-theme="dark"] .btn:not(.primary),
+:root[data-theme="dark"] button.chip { background: var(--card); }
+:root[data-theme="dark"] .btn.primary { box-shadow: 0 6px 16px rgba(0, 0, 0, .45); }
+:root[data-theme="dark"] .btn.ghost { background: transparent; }
+:root[data-theme="dark"] .chip.brick,
+:root[data-theme="dark"] button.chip:hover { color: var(--brick-2); }
+:root[data-theme="dark"] .toast { background: #f4ebe2; color: #1a1512; }
+:root[data-theme="dark"] .toast.bad { background: var(--red); color: #fff; }
+
+/* ---------- 市集总览 ---------- */
+:root[data-theme="dark"] body.market-page { background: var(--paper); background-image: none; }
+:root[data-theme="dark"] .filters button,
+:root[data-theme="dark"] .stall,
+:root[data-theme="dark"] .m-share { background: var(--card); }
+:root[data-theme="dark"] .filters button.on { background: var(--brick); border-color: var(--brick); color: #fff; }
+:root[data-theme="dark"] .stall-top { background: linear-gradient(140deg, var(--t-btn), var(--t-btn-2)); }
+:root[data-theme="dark"] .stall-top .open { background: var(--card); color: var(--ink-2); }
+:root[data-theme="dark"] .m-hero::after { background: rgba(255, 255, 255, .06); }
+
+/* ---------- 顾客店铺页 ---------- */
+:root[data-theme="dark"] body.shop-page { background: #120e0c; background-image: none; }
+:root[data-theme="dark"] .shop { background: var(--paper); box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }
+:root[data-theme="dark"] .hero { background: linear-gradient(140deg, var(--t-btn) 0%, var(--t-btn-2) 100%); }
+:root[data-theme="dark"] .intro-card,
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] .share,
+:root[data-theme="dark"] .said,
+:root[data-theme="dark"] .msg.bot,
+:root[data-theme="dark"] .chips button,
+:root[data-theme="dark"] .ask-form input { background: var(--card); }
+:root[data-theme="dark"] .status { background: var(--line-2); color: var(--ink-2); }
+:root[data-theme="dark"] .msg.bot.unknown { background: var(--amber-soft); border-color: #5c4a2a; }
+:root[data-theme="dark"] .card .pic { background: linear-gradient(145deg, var(--t-soft), var(--card)); }
+:root[data-theme="dark"] .tag { background: rgba(35, 28, 24, .92); }
+:root[data-theme="dark"] .msg.me,
+:root[data-theme="dark"] .send { background: var(--t-btn); }
+/* 二维码必须白底才扫得出来，深色下也保留白底 */
+:root[data-theme="dark"] .qr-box { background: #fff; border-color: var(--line); }
+
+/* ---------- 开店台 ---------- */
+:root[data-theme="dark"] body.studio { background: var(--paper); background-image: none; }
+:root[data-theme="dark"] .topbar { background: rgba(26, 21, 18, .92); }
+:root[data-theme="dark"] .panel,
+:root[data-theme="dark"] .steps li,
+:root[data-theme="dark"] .tg,
+:root[data-theme="dark"] .seg .day,
+:root[data-theme="dark"] .mic,
+:root[data-theme="dark"] .qr-card,
+:root[data-theme="dark"] .m-card,
+:root[data-theme="dark"] .m-state { background: var(--card); }
+:root[data-theme="dark"] .say-box textarea,
+:root[data-theme="dark"] .field input,
+:root[data-theme="dark"] .field select,
+:root[data-theme="dark"] .field textarea,
+:root[data-theme="dark"] .prod input,
+:root[data-theme="dark"] .note-row input,
+:root[data-theme="dark"] .faq-row input,
+:root[data-theme="dark"] .seg input,
+:root[data-theme="dark"] .prod { background: var(--card); }
+:root[data-theme="dark"] .steps li.on { background: var(--brick-soft); border-color: #5a3528; color: var(--brick-2); }
+:root[data-theme="dark"] .timer { background: var(--card); color: var(--ink); border: 1px solid var(--line); }
+:root[data-theme="dark"] .count { background: var(--brick); }
+:root[data-theme="dark"] .redline { background: var(--green-soft); border-color: #2a4736; }
+:root[data-theme="dark"] .redline.blocked { background: var(--red-soft); border-color: #5a2c25; }
+:root[data-theme="dark"] .uq { background: var(--amber-soft); border-color: #5c4a2a; }
+:root[data-theme="dark"] .thumb { background: linear-gradient(145deg, var(--t-soft), var(--card)); }
+:root[data-theme="dark"] .m-top { background: linear-gradient(140deg, var(--t-btn), var(--t-btn-2)); }
+:root[data-theme="dark"] .phone iframe,
+:root[data-theme="dark"] .phone-empty { background: var(--paper); }
+:root[data-theme="dark"] .ghost-hero { background: linear-gradient(140deg, #3a2c25, #2f2520); }
+:root[data-theme="dark"] .ghost-line,
+:root[data-theme="dark"] .ghost-cards span { background: #2c2420; }
+
+/* ---------- v2 组件（留货、集章、溯源、管理台、装修） ---------- */
+:root[data-theme="dark"] .subscribe-row input,
+:root[data-theme="dark"] .v2-form input,
+:root[data-theme="dark"] .v2-form select,
+:root[data-theme="dark"] .resv,
+:root[data-theme="dark"] .layout-item,
+:root[data-theme="dark"] .kn-row input,
+:root[data-theme="dark"] .inline-form input { background: var(--card); }
+:root[data-theme="dark"] .trust-badge { background: rgba(35, 28, 24, .92); }
+:root[data-theme="dark"] .stamp-dots span.on { background: var(--t-btn); border-color: var(--t-btn); }
+:root[data-theme="dark"] .swatch.on { border-color: var(--ink); }
