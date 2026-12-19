@@ -3,17 +3,65 @@
   'use strict';
   var S = window.Santou = {};
 
+  /* 前后端分离：前端是纯静态页面，可单独部署；把 window.SANTOU_API_BASE 指向后端地址即可（默认同源） */
+  S.base = function () { return String(window.SANTOU_API_BASE || '').replace(/\/+$/, ''); };
+
   S.api = function (path, body) {
-    var opt = body === undefined ? { headers: {} } : {
-      method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Santou': '1' }, body: JSON.stringify(body)
+    var cross = !!S.base();
+    var opt = body === undefined ? { headers: {}, credentials: cross ? 'include' : 'same-origin' } : {
+      method: 'POST', credentials: cross ? 'include' : 'same-origin',
+      headers: { 'Content-Type': 'application/json', 'X-Santou': '1' }, body: JSON.stringify(body)
     };
-    return fetch(path, opt).then(function (r) {
+    return fetch(S.base() + path, opt).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (data) {
         if (!r.ok) { var e = new Error(data.error || ('请求失败 ' + r.status)); e.data = data; e.status = r.status; throw e; }
         return data;
       });
     });
   };
+
+  /* 浅色/深色主题：theme-init.js 已按「手动 > 系统」在 <html> 上写好 data-theme，这里负责切换与按钮同步 */
+  S.theme = {
+    KEY: 'santou_theme',
+    get: function () { return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; },
+    set: function (t, remember) {
+      t = t === 'dark' ? 'dark' : 'light';
+      var root = document.documentElement;
+      root.setAttribute('data-theme', t);
+      root.setAttribute('data-theme-src', remember ? 'user' : 'system');
+      try {
+        if (remember) localStorage.setItem(S.theme.KEY, t); else localStorage.removeItem(S.theme.KEY);
+      } catch (e) { /* 隐私模式下存不了就算了，本次会话内仍然生效 */ }
+      S.theme.sync();
+      try { window.dispatchEvent(new CustomEvent('santou:theme', { detail: { theme: t } })); } catch (e) { /* 老浏览器忽略 */ }
+    },
+    toggle: function () { S.theme.set(S.theme.get() === 'dark' ? 'light' : 'dark', true); },
+    sync: function () {
+      var dark = S.theme.get() === 'dark';
+      Array.prototype.forEach.call(document.querySelectorAll('[data-theme-toggle]'), function (b) {
+        b.textContent = dark ? '切换浅色' : '切换深色';
+        b.setAttribute('aria-pressed', dark ? 'true' : 'false');
+        b.title = dark ? '现在是深色，点一下换成浅色' : '现在是浅色，点一下换成深色';
+      });
+    }
+  };
+  document.addEventListener('DOMContentLoaded', function () {
+    S.theme.sync();
+    Array.prototype.forEach.call(document.querySelectorAll('[data-theme-toggle]'), function (b) {
+      b.addEventListener('click', S.theme.toggle);
+    });
+    /* 没手动选过时，跟着系统偏好变 */
+    try {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onChange = function () {
+        if (document.documentElement.getAttribute('data-theme-src') !== 'user') {
+          S.theme.set(mq.matches ? 'dark' : 'light', false);
+        }
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onChange);
+      else if (mq.addListener) mq.addListener(onChange);
+    } catch (e) { /* 不支持就算了 */ }
+  });
 
   S.esc = function (s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -63,7 +111,7 @@
     return Promise.resolve();
   };
 
-  S.img = function (name) { return name ? '/img/' + encodeURIComponent(name) : ''; };
+  S.img = function (name) { return name ? S.base() + '/img/' + encodeURIComponent(name) : ''; };
 
   S.THEME = {
     amber: ['#d4500f', '#f2a516', '#fff3e3'], teal: ['#0d7a87', '#3fb7b0', '#e4f6f5'],

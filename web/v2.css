@@ -95,3 +95,34 @@
 .mt-20 { margin-top: 20px; }
 .my-10 { margin: 10px 0; }
 .mb-10 { margin-bottom: 10px; }
+
+/* ---------- 手机适配（≤640px）：表格改卡片，表单与栅格单列 ---------- */
+@media (max-width: 640px) {
+  .admin-wrap { padding: 14px 12px 48px; }
+  .admin-top { gap: 8px; margin-bottom: 12px; }
+  .admin-top h1 { font-size: 18px; }
+  .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .stat { padding: 12px; }
+  .stat b { font-size: 22px; }
+  .admin-sec { padding: 14px; margin-bottom: 14px; }
+
+  /* 表头隐藏，每格用 data-label 显示字段名，一行变成一张卡片 */
+  .admin-table, .admin-table tbody, .admin-table tr, .admin-table td { display: block; width: 100%; }
+  .admin-table thead { display: none; }
+  .admin-table tr { border: 1px solid var(--line); border-radius: var(--r-s); padding: 10px 12px; margin-bottom: 10px; background: var(--card); }
+  .admin-table tr:last-child { margin-bottom: 0; }
+  .admin-table td { border: 0; padding: 5px 0; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  .admin-table td[data-label]::before { content: attr(data-label); flex: none; min-width: 52px; color: var(--muted); font-size: 12px; font-weight: 600; }
+  .admin-table td[data-label="操作"] .btn { flex: 1 1 auto; }
+
+  .cluster-row { flex-wrap: wrap; gap: 6px; }
+  .cluster-row .c-label { width: auto; }
+  .cluster-row .c-eg { flex-basis: 100%; }
+  .inline-form input { flex: 1 1 100%; }
+  .kn-row { grid-template-columns: 1fr; }
+  .layout-item { flex-wrap: wrap; }
+  .v2-form .row2 { grid-template-columns: 1fr; }
+  .stamp-card { gap: 10px; }
+  .trace-wrap { padding: 18px 14px 48px; }
+  .login-box { margin: 24px 14px; padding: 20px; }
+}

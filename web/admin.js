@@ -38,11 +38,11 @@
     }).join('') : '<p class="muted small">还没有未答问题。顾客问到店主没提到的，会自动聚到这里。</p>';
     $('clusters').querySelectorAll('.c-bar').forEach(function (el) { el.style.width = el.dataset.w + 'px'; });
     $('shopRows').innerHTML = d.shopList.map(function (x) {
-      return '<tr><td><a href="/s/' + x.id + (x.status === 'online' ? '' : '?preview=1') + '" target="_blank" rel="noopener">' + esc(x.shopName) + '</a>' +
-        (x.sample ? ' <span class="chip">样例</span>' : '') + '</td><td>' + esc(x.owner || '—') + '</td>' +
-        '<td><span class="chip ' + (x.status === 'online' ? 'ok' : x.status === 'offline' ? 'bad' : 'warn') + '">' + (STATUS[x.status] || x.status) + '</span></td>' +
-        '<td>' + (x.verified ? '<span class="trace-ok">已核对</span>' : '<span class="muted">—</span>') + '</td><td>' + x.views + '</td>' +
-        '<td><a class="btn small" href="/s/' + x.id + '/trace" target="_blank" rel="noopener">溯源</a> ' +
+      return '<tr><td data-label="店铺"><a href="/s/' + x.id + (x.status === 'online' ? '' : '?preview=1') + '" target="_blank" rel="noopener">' + esc(x.shopName) + '</a>' +
+        (x.sample ? ' <span class="chip">样例</span>' : '') + '</td><td data-label="摊主">' + esc(x.owner || '—') + '</td>' +
+        '<td data-label="状态"><span class="chip ' + (x.status === 'online' ? 'ok' : x.status === 'offline' ? 'bad' : 'warn') + '">' + (STATUS[x.status] || x.status) + '</span></td>' +
+        '<td data-label="可信">' + (x.verified ? '<span class="trace-ok">已核对</span>' : '<span class="muted">—</span>') + '</td><td data-label="浏览">' + x.views + '</td>' +
+        '<td data-label="操作"><a class="btn small" href="/s/' + x.id + '/trace" target="_blank" rel="noopener">溯源</a> ' +
         (x.status !== 'online' ? '<button class="btn small" data-act="approve" data-id="' + x.id + '">复核上线</button> ' : '') +
         (x.status === 'online' ? '<button class="btn small danger" data-act="offline" data-id="' + x.id + '">强制下线</button>' : '') + '</td></tr>';
     }).join('') || '<tr><td colspan="6" class="muted">还没有店铺</td></tr>';
@@ -52,8 +52,8 @@
   function renderOwners(d) {
     $('ownerList').innerHTML = d.owners.length ? '<table class="admin-table"><thead><tr><th>称呼</th><th>手机号</th><th>入驻时间</th><th></th></tr></thead><tbody>' +
       d.owners.map(function (o) {
-        return '<tr><td>' + esc(o.name) + '</td><td>' + esc(o.phone) + '</td><td>' + esc(S.fmtWhen(o.createdAt)) + '</td>' +
-          '<td><button class="btn small danger" data-owner="' + o.id + '">移除</button></td></tr>';
+        return '<tr><td data-label="称呼">' + esc(o.name) + '</td><td data-label="手机号">' + esc(o.phone) + '</td><td data-label="入驻时间">' + esc(S.fmtWhen(o.createdAt)) + '</td>' +
+          '<td data-label="操作"><button class="btn small danger" data-owner="' + o.id + '">移除</button></td></tr>';
       }).join('') + '</tbody></table>' : '<p class="muted small">还没有摊主，用下面的表单邀请入驻。</p>';
   }
 

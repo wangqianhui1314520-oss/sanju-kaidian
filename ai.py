@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 ENV_FILE = ROOT / '.env'
 KEYS = ('LLM_BASE_URL', 'LLM_API_KEY', 'LLM_MODEL', 'LLM_FALLBACK_MODELS',
-        'IMAGE_MODEL', 'IMAGE_FALLBACK_MODELS', 'PUBLIC_BASE_URL')
+        'IMAGE_MODEL', 'IMAGE_FALLBACK_MODELS', 'PUBLIC_BASE_URL', 'SANTOU_ALLOW_ORIGIN')
 DEFAULT_CHAT = 'deepseek-v4.1-flash-1214'
 DEFAULT_IMAGE = 'qwen-image-2.0'
 

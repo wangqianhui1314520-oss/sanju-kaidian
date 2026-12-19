@@ -73,6 +73,17 @@ def now_ms():
     return int(time.time() * 1000)
 
 
+def allow_origin():
+    """前后端分离部署时，允许前端所在源跨源调接口；在 .env 里配 SANTOU_ALLOW_ORIGIN（留空=只允许同源）。"""
+    return (ai.config().get('SANTOU_ALLOW_ORIGIN', '') or '').strip().rstrip('/')
+
+
+def csp():
+    """跨源部署时把前端地址加进 connect-src，否则浏览器会拦掉接口请求。"""
+    extra = allow_origin()
+    return CSP.replace("connect-src 'self'", f"connect-src 'self' {extra}") if extra else CSP
+
+
 # ---------- 对外数据 ----------
 
 PUBLIC_PRODUCT = ('name', 'price', 'unit', 'priceNote', 'deal', 'desc', 'emoji', 'image', 'imageAI')
@@ -95,6 +106,9 @@ def public_view(shop):
         'themeOverride': shop.get('themeOverride', {}), 'verified': shop.get('verified'),
         'marketName': shop.get('marketName', ''), 'modules': v2.market(shop.get('marketId')).get('modules', {}),
         'subscribers': len(shop.get('subscribers', [])), 'stampReward': v2.STAMP_REWARD,
+        'aiInfo': {'source': (shop.get('source') or {}).get('source', 'rule'),
+                   'text': (shop.get('source') or {}).get('model'),
+                   'image': shop.get('artModel')},
     }
 
 
@@ -281,6 +295,8 @@ def make_art(shop, targets, banner):
             _drop_image(fresh, fresh['products'][slot].get('image'))
             fresh['products'][slot]['image'] = name
             fresh['products'][slot]['imageAI'] = True
+    if model:
+        fresh['artModel'] = model  # 记下配图模型，溯源页和店铺页要如实标注
     store.save(fresh)
     return fresh, {'generated': done, 'failed': failed, 'model': model, 'ms': int((time.time() - started) * 1000)}
 
@@ -302,10 +318,36 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Cache-Control', cache)
         self.send_header('X-Content-Type-Options', 'nosniff')
         self.send_header('Referrer-Policy', 'no-referrer')
-        self.send_header('Content-Security-Policy', CSP)
+        self.send_header('Content-Security-Policy', csp())
         self.send_header('Permissions-Policy', 'camera=(), geolocation=(), microphone=(self)')
+        self._cors()
         if getattr(self, '_cookie', None):
             self.send_header('Set-Cookie', self._cookie)
+        self.end_headers()
+
+    def _cors(self):
+        """只在配置了 SANTOU_ALLOW_ORIGIN 且来源匹配时放行，默认仍然只允许同源。"""
+        allow, origin = allow_origin(), (self.headers.get('Origin') or '').rstrip('/')
+        if not allow or not origin or (allow != '*' and origin != allow):
+            return
+        self.send_header('Access-Control-Allow-Origin', '*' if allow == '*' else origin)
+        self.send_header('Vary', 'Origin')
+        if allow != '*':
+            self.send_header('Access-Control-Allow-Credentials', 'true')
+
+    def _sess_cookie(self, token, max_age):
+        attrs = f'santou_sess={token}; Path=/; HttpOnly; Max-Age={max_age}'
+        if allow_origin() and (self.headers.get('X-Forwarded-Proto') or '').lower() == 'https':
+            return attrs + '; SameSite=None; Secure'  # 跨源带会话必须 HTTPS
+        return attrs + '; SameSite=Lax'
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self._cors()
+        self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+        self.send_header('Access-Control-Allow-Headers', 'Content-Type, X-Santou')
+        self.send_header('Access-Control-Max-Age', '600')
+        self.send_header('Content-Length', '0')
         self.end_headers()
 
     def send_json(self, status, obj):
@@ -491,7 +533,10 @@ class Handler(BaseHTTPRequestHandler):
             preview = parse_qs(url.query).get('preview') == ['1']
             return self.send_json(200, owner_view(shop) if (self.can_manage(shop) and preview) else public_view(shop))
         if m and m.group(2) == 'trace':
-            return self.send_json(200, v2.trace_view(self.shop_or_404(m.group(1))))
+            data = v2.trace_view(self.shop_or_404(m.group(1)))
+            st = ai.status()  # 溯源页要如实写明当前配置的模型
+            data['models'] = {'configured': st['configured'], 'chat': st['model'], 'image': st['imageModel']}
+            return self.send_json(200, data)
         if m and m.group(2) == 'reservations':
             shop = store.get(m.group(1))
             if not shop or not self.can_manage(shop):
@@ -513,14 +558,14 @@ class Handler(BaseHTTPRequestHandler):
             if not res:
                 raise Error(403, '账号或密码不对')
             token, u = res
-            self._cookie = f'santou_sess={token}; Path=/; HttpOnly; SameSite=Lax; Max-Age={v2.SESSION_TTL}'
+            self._cookie = self._sess_cookie(token, v2.SESSION_TTL)
             return self.send_json(200, {'role': u['role'], 'name': u['name']})
         if path == '/api/auth/logout':
             self.body()
             a = self.actor()
             if a.get('token'):
                 v2.logout(a['token'])
-            self._cookie = 'santou_sess=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0'
+            self._cookie = self._sess_cookie('', 0)
             return self.send_json(200, {'ok': True})
         if path == '/api/draft':
             self.need_staff()

@@ -6,9 +6,11 @@
 <meta name="theme-color" content="#b4442a">
 <title>小店 · 黎黄陂路 OPC 市集</title>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<script src="/assets/theme-init.js"></script>
 <link rel="stylesheet" href="/assets/base.css">
 <link rel="stylesheet" href="/assets/shop.css">
 <link rel="stylesheet" href="/assets/v2.css">
+<link rel="stylesheet" href="/assets/theme.css">
 </head>
 <body class="shop-page">
 <div class="shop" id="shop" aria-busy="true">
@@ -17,7 +19,7 @@
     <div class="hero-shade" aria-hidden="true"></div>
     <div class="hero-top">
       <a href="/market" class="market-link" id="marketLink">黎黄陂路 OPC 市集</a>
-      <span class="hero-tags"><a class="trust-badge hidden" id="trustBadge" href="#"></a><span class="tag hidden" id="draftTag">预览 · 未上线</span><span class="tag hidden" id="sampleTag">虚构样例店铺</span></span>
+      <span class="hero-tags"><a class="trust-badge hidden" id="trustBadge" href="#"></a><span class="tag hidden" id="draftTag">预览 · 未上线</span><span class="tag hidden" id="sampleTag">虚构样例店铺</span><button class="theme-btn on-hero" type="button" data-theme-toggle>切换深色</button></span>
     </div>
     <div class="hero-body">
       <span class="cat" id="cat"></span>
@@ -95,6 +97,7 @@
     <summary>摊主原话</summary>
     <ol id="sentences"></ol>
     <p class="muted small">这家店的页面由「三句开店」按这几句话整理，摊主核对确认后上线。<a id="traceLink" href="#">看逐项核对记录 →</a></p>
+    <p class="muted small" id="aiLine"></p>
   </details>
 
   <footer class="foot">

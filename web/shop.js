@@ -76,6 +76,10 @@
 
     $('sentences').innerHTML = (s.sentences || []).filter(Boolean).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
     $('said').classList.toggle('hidden', !(s.sentences || []).filter(Boolean).length);
+    var ai = s.aiInfo || {}, aiParts = [];
+    if (ai.source === 'ai' && ai.text) aiParts.push('文字由 ' + ai.text + ' 整理');
+    if (ai.image) aiParts.push('配图由 ' + ai.image + ' 生成（示意插画）');
+    $('aiLine').textContent = aiParts.length ? '本页 AI 使用：' + aiParts.join('；') + '。' : '本页未使用云端 AI 模型，由规则整理。';
     enhance(s);
     applyLayout(s);
     $('shareUrl').textContent = s.shareUrl;
