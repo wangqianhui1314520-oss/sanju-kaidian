@@ -160,9 +160,9 @@
 
   function liveWarnings(s) {
     const w = [];
-    (s.products || []).forEach((p) => { if (p.price == null) w.push(`「${p.name}」还没有价格，可以在下面填上`); });
-    if (!(s.products || []).length) w.push('还没有商品。第二句可以这样说：“糖画15元一个，龙须酥10元一盒”');
-    if (!(s.hours || []).length) w.push('还不知道什么时候出摊，可以在下面加一段时间');
+    (s.products || []).forEach((p) => { if (p.price == null) w.push(`「${p.name}」还没价格，在下面填上`); });
+    if (!(s.products || []).length) w.push('还没有商品。第二句可以说：“糖画15元一个，龙须酥10元一盒”');
+    if (!(s.hours || []).length) w.push('还不知道何时出摊，在下面加一段时间');
     return w;
   }
 
@@ -176,8 +176,8 @@
     box.className = 'redline' + (blocks.length ? ' blocked' : '');
     box.innerHTML = `<div class="rl-head">${S.ICON.shield}红线自检 · 商品描述不夸大` +
       (blocks.length ? `<span class="chip bad">${blocks.length} 处要改</span>` : '<span class="chip ok">通过</span>') + '</div>' +
-      `<ul>${items.length ? items.join('') : '<li>没发现夸大说法，商品和价格都对得上你的原话。</li>'}</ul>` +
-      '<p class="rl-foot">商品名和价格逐项核对过你的原话（每件商品下面标着原话）；“最、第一、绝对、100%、秒杀”这类说法不会出现在店铺页上。</p>';
+      `<ul>${items.length ? items.join('') : '<li>没发现夸大，商品和价格都对得上原话。</li>'}</ul>` +
+      '<p class="rl-foot">商品名和价格已逐项核对原话；「最、第一、绝对、100%、秒杀」不会出现在店铺页。</p>';
   }
 
   /* ---------- 表单 ---------- */
@@ -389,7 +389,7 @@
     $('btnOpenShop').href = '/s/' + s.id;
     const local = /^http:\/\/(127\.|localhost)/.test(s.shareUrl);
     $('lanHint').classList.toggle('hidden', !local);
-    $('lanHint').textContent = '现在二维码只能在这台电脑上打开。要让顾客用手机扫码：关掉本窗口，双击「启动三句开店（手机可访问）.cmd」，手机连同一个 Wi-Fi。';
+    $('lanHint').textContent = '二维码现在只能在这台电脑打开。手机扫码：关掉本窗口，双击「启动三句开店（手机可访问）.cmd」，手机连同一个 Wi-Fi。';
     reloadPreview();
     refreshCount();
   }

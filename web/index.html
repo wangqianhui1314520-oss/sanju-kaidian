@@ -39,23 +39,23 @@
       </div>
 
       <section class="panel" id="stepSay" aria-labelledby="sayTitle">
-        <h1 id="sayTitle">摊主说三句话，十分钟内开好店</h1>
-        <p class="lead">说清你是谁、卖什么多少钱、什么时候在。AI 把它整理成店铺页、商品卡和会回答顾客的店铺智能体——每一项都对得上你的原话，不夸大。</p>
+        <h1 id="sayTitle">说三句话，开好店</h1>
+        <p class="lead">说清你是谁、卖什么、何时出摊。AI 整理成店铺页和会答顾客问题的智能体，每项都对得上原话。</p>
         <div class="says">
           <div class="say">
-            <label for="s0"><em>第一句</em>你是谁，在市集卖什么</label>
-            <div class="say-box"><textarea id="s0" rows="2" maxlength="300" placeholder="例：我是老周，在黎黄陂路市集摆糖画摊，做了二十年。"></textarea><button class="mic hidden" type="button" data-for="s0" aria-label="语音说第一句"></button></div>
+            <label for="s0"><em>第一句</em>你是谁、卖什么</label>
+            <div class="say-box"><textarea id="s0" rows="2" maxlength="300" placeholder="例：我是老周，在市集摆糖画摊二十年。"></textarea><button class="mic hidden" type="button" data-for="s0" aria-label="语音说第一句"></button></div>
           </div>
           <div class="say">
-            <label for="s1"><em>第二句</em>卖哪些东西，各多少钱</label>
-            <div class="say-box"><textarea id="s1" rows="2" maxlength="300" placeholder="例：糖画15元一个，生肖糖画20元一个，现场画大概三分钟；还有龙须酥，10元一盒。"></textarea><button class="mic hidden" type="button" data-for="s1" aria-label="语音说第二句"></button></div>
+            <label for="s1"><em>第二句</em>卖什么、多少钱</label>
+            <div class="say-box"><textarea id="s1" rows="2" maxlength="300" placeholder="例：糖画15元一个，生肖糖画20元一个；龙须酥10元一盒。"></textarea><button class="mic hidden" type="button" data-for="s1" aria-label="语音说第二句"></button></div>
           </div>
           <div class="say">
-            <label for="s2"><em>第三句</em>什么时候出摊、怎么付款、有啥要提醒</label>
-            <div class="say-box"><textarea id="s2" rows="2" maxlength="300" placeholder="例：周五到周日下午两点到晚上九点出摊，微信支付宝都可以，下雨天不出摊。"></textarea><button class="mic hidden" type="button" data-for="s2" aria-label="语音说第三句"></button></div>
+            <label for="s2"><em>第三句</em>何时出摊、怎么付款</label>
+            <div class="say-box"><textarea id="s2" rows="2" maxlength="300" placeholder="例：周五到周日 14:00–21:00 出摊，微信支付宝都行，下雨不出摊。"></textarea><button class="mic hidden" type="button" data-for="s2" aria-label="语音说第三句"></button></div>
           </div>
         </div>
-        <div class="fill"><span>没想好？先用样例试试：</span><span class="fill-chips" id="sampleChips"></span></div>
+        <div class="fill"><span>试试样例：</span><span class="fill-chips" id="sampleChips"></span></div>
         <div class="go">
           <button class="btn primary big" id="btnGen" type="button">生成我的店铺</button>
           <label class="check"><input type="checkbox" id="useAI" checked> 用云端 AI 整理（关掉只用规则）</label>
@@ -68,7 +68,7 @@
         <div class="redline" id="redline"></div>
         <div class="form" id="form"></div>
         <div class="art-bar">
-          <div><b>配图</b><span class="muted">AI 画店招和商品示意图（约 20 秒），图上会标「AI 示意图」；也可以给每件商品上传实拍。</span></div>
+          <div><b>配图</b><span class="muted">AI 画店招和商品图，标「AI 示意图」；也可上传实拍。</span></div>
           <button class="btn" id="btnArt" type="button">AI 配图</button>
         </div>
         <p class="gen-status hidden" id="artStatus" role="status"></p>
@@ -81,7 +81,7 @@
       <section class="panel hidden" id="stepDone" aria-labelledby="doneTitle">
         <div class="done-head"><div class="badge-ok" aria-hidden="true"></div><div><h2 id="doneTitle">店铺已上线</h2><p id="doneTime"></p></div></div>
         <div class="done-grid">
-          <div class="qr-card"><canvas id="doneQR" width="240" height="240" aria-label="店铺二维码"></canvas><p>顾客扫码就能看店、问问题</p></div>
+          <div class="qr-card"><canvas id="doneQR" width="240" height="240" aria-label="店铺二维码"></canvas><p>扫码看店、提问</p></div>
           <div class="done-side">
             <label for="doneUrl">店铺链接</label>
             <div class="link-row"><input id="doneUrl" readonly><button class="btn small" id="btnCopy" type="button">复制</button></div>
@@ -108,24 +108,24 @@
 </main>
 
 <main class="view hidden" id="viewMine">
-  <div class="mine-head"><h1>我的小店</h1><p class="muted">浏览、提问、留货、集章，还有顾客问过但店铺没答上的问题都在这里。补一句回答，店铺智能体下次就会答。</p></div>
+  <div class="mine-head"><h1>我的小店</h1><p class="muted">看店、提问、留货、集章。顾客没答上的问题，补一句，智能体下次会答。</p></div>
   <div class="mine-grid" id="mineGrid"></div>
 </main>
 
 <main class="view hidden" id="viewDecor">
-  <div class="mine-head"><h1>装修店铺</h1><p class="muted">自定义主题色、页面模块顺序和补充知识。商品、价格、出摊时间仍只认你的原话，自定义文字也要过红线。</p></div>
+  <div class="mine-head"><h1>装修店铺</h1><p class="muted">改主题色、模块顺序、补充知识。商品、价格、时间只认原话，自定义文字也过红线。</p></div>
   <div id="decorBody"><p class="muted">先在「我的小店」里点一家店的「装修」。</p></div>
 </main>
 
 <div class="login-box hidden" id="loginBox">
   <h1>摊主登录</h1>
-  <p class="muted small">远程管理自己的小店。本机使用无需登录。</p>
+  <p class="muted small">远程管理小店，本机不用登录。</p>
   <form class="v2-form" id="loginForm">
     <label>手机号<input id="lgPhone" autocomplete="username" placeholder="运营方邀请时给的手机号"></label>
     <label>密码<input id="lgPass" type="password" autocomplete="current-password"></label>
     <button class="btn primary" type="submit">登录</button>
   </form>
-  <p class="login-hint">还没有账号？请市集运营方在管理台邀请入驻。</p>
+  <p class="login-hint">没有账号？找运营方在管理台邀请。</p>
   <p class="gen-status hidden" id="lgStatus" role="status"></p>
 </div>
 
