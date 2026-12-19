@@ -28,7 +28,7 @@ from textutil import soft, strip_punct
 
 ROOT = Path(__file__).resolve().parent
 WEB = ROOT / 'web'
-VERSION = '2.0.0'
+VERSION = '3.0.0'
 TYPES = {'.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
          '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png',
          '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.txt': 'text/plain; charset=utf-8',
