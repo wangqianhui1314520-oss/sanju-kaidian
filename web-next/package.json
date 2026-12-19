@@ -1,0 +1,35 @@
+{
+  "name": "sanju-kaidian-web-next",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "三句开店 · 前端重构版（React 19 + TypeScript + Vite + Tailwind v4）。构建产物是纯静态文件，由 serve_next.py 托管，后端接口完全复用 server.py。",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "preview": "vite preview",
+    "smoke": "node tests/smoke.mjs"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "^5.108.9",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.94.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwind-merge": "^3.7.3",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "playwright-core": "^1.66.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4"
+  }
+}

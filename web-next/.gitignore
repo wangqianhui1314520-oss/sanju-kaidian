@@ -1,0 +1,7 @@
+# 依赖与本机缓存（npm install 可重新生成）
+node_modules/
+.vite/
+*.local
+*.log
+
+# 构建产物 dist/ 是有意提交的：启动器直接用它，评委机器不需要装 Node

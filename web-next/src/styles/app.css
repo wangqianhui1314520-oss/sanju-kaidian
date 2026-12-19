@@ -1,0 +1,249 @@
+@import "tailwindcss";
+
+/* 深色不是媒体查询，而是 <html data-theme="dark">（手动选择 > 系统偏好，见 public/theme-init.js） */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ───────────── 语义 token ─────────────
+   组件只认语义名（surface / card / ink / line / t…），不直接写颜色；
+   浅色、深色、六套店铺色板都只是换这一层变量，所以深色模式不需要逐页打补丁。 */
+:root {
+  color-scheme: light;
+  --surface: #fff9f2;        /* 页面底 */
+  --surface-2: #fbf4ea;      /* 工作台底 */
+  --shop-bg: #f4ece2;        /* 店铺页在电脑上的外围底 */
+  --shop-paper: #fffaf5;     /* 店铺页纸面 */
+  --card: #ffffff;
+  --ink: #2b2118;
+  --ink-2: #5a4738;
+  --muted: #8b7768;
+  --line: #eadfd3;
+  --line-2: #f3ebe2;
+  --gold: #e3a33b;
+  --ok: #2c8a57;
+  --ok-soft: #e2f3e9;
+  --warn-soft: #fff3dc;
+  --warn-ink: #8a5a00;
+  --bad: #c23b2b;
+  --bad-soft: #fde7e4;
+  --info: #2f6fd1;
+  --elev-1: 0 1px 2px rgba(70, 35, 10, .06), 0 2px 8px rgba(70, 35, 10, .05);
+  --elev-2: 0 1px 2px rgba(70, 35, 10, .06), 0 10px 30px rgba(70, 35, 10, .09);
+  /* 店铺主题色，默认砖红；[data-palette] 覆盖。--t-* 用于文字、描边、浅底；--t-btn-* 用于白字按钮底 */
+  --t: #b4442a;
+  --t-2: #e0703f;
+  --t-soft: #fdeee6;
+  --t-ink: #6e2413;
+  --t-deep: #8f331d;
+  --t-btn: #b4442a;
+  --t-btn-2: #d8623e;
+  --r-card: 22px;
+  --r-block: 20px;
+  --r-ctl: 14px;
+  --ff-ui: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Noto Sans SC", "Source Han Sans SC", system-ui, sans-serif;
+  --ff-hand: "KaiTi", "STKaiti", "Kaiti SC", "楷体", var(--ff-ui);
+  --ff-serif: "Songti SC", "SimSun", "Noto Serif SC", "Source Han Serif SC", serif;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface: #1a1512;
+  --surface-2: #1a1512;
+  --shop-bg: #120e0c;
+  --shop-paper: #1a1512;
+  --card: #231c18;
+  --ink: #f4ebe2;
+  --ink-2: #d9c9bb;
+  --muted: #a9978b;
+  --line: #3b302a;
+  --line-2: #2f2621;
+  --gold: #f0b75a;
+  --ok: #57bd88;
+  --ok-soft: #1c3326;
+  --warn-soft: #3a2c15;
+  --warn-ink: #f6c96e;
+  --bad: #f0735f;
+  --bad-soft: #3a1f1b;
+  --info: #7fa8f5;
+  --elev-1: 0 1px 2px rgba(0, 0, 0, .4), 0 2px 8px rgba(0, 0, 0, .3);
+  --elev-2: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 30px rgba(0, 0, 0, .38);
+  --t: #f08a5d;
+  --t-2: #f6b48f;
+  --t-soft: #34231c;
+  --t-ink: #ffd6c2;
+  --t-deep: #ffb596;
+  --t-btn: #b4442a;
+  --t-btn-2: #d8623e;
+}
+
+/* 六套店铺色板（浅色）：文字、描边、浅底 */
+[data-palette="amber"]  { --t: #d4500f; --t-2: #f2a516; --t-soft: #fff3e3; --t-ink: #7a2c06; --t-deep: #a93d08; --t-btn: #d4500f; --t-btn-2: #f2a516; }
+[data-palette="teal"]   { --t: #0d7a87; --t-2: #3fb7b0; --t-soft: #e4f6f5; --t-ink: #07434a; --t-deep: #0a5d66; --t-btn: #0d7a87; --t-btn-2: #3fb7b0; }
+[data-palette="green"]  { --t: #2f8a3e; --t-2: #8cc63f; --t-soft: #ecf8e6; --t-ink: #1b4d24; --t-deep: #236b30; --t-btn: #2f8a3e; --t-btn-2: #8cc63f; }
+[data-palette="indigo"] { --t: #3b55c9; --t-2: #7d93f2; --t-soft: #edf0ff; --t-ink: #1f2c6b; --t-deep: #2d42a3; --t-btn: #3b55c9; --t-btn-2: #7d93f2; }
+[data-palette="rose"]   { --t: #c2285e; --t-2: #f2759e; --t-soft: #fff0f5; --t-ink: #6b1233; --t-deep: #9c1f4b; --t-btn: #c2285e; --t-btn-2: #f2759e; }
+[data-palette="slate"]  { --t: #4f5b66; --t-2: #8fa0ad; --t-soft: #f0f3f5; --t-ink: #262d33; --t-deep: #3d4750; --t-btn: #4f5b66; --t-btn-2: #8fa0ad; }
+
+/* 六套店铺色板（深色）：文字提亮、底色压暗，白字按钮底保持深色 */
+:root[data-theme="dark"] [data-palette="amber"]  { --t: #f59a4a; --t-2: #f8c078; --t-soft: #35251a; --t-ink: #ffd8b0; --t-deep: #ffbe85; --t-btn: #b4530f; --t-btn-2: #d4500f; }
+:root[data-theme="dark"] [data-palette="teal"]   { --t: #4fc3cc; --t-2: #8fdcd8; --t-soft: #163032; --t-ink: #b9ece9; --t-deep: #7fd6d2; --t-btn: #0d7a87; --t-btn-2: #2f9aa3; }
+:root[data-theme="dark"] [data-palette="green"]  { --t: #6fc77d; --t-2: #a6dc7f; --t-soft: #1a3020; --t-ink: #c4ecc0; --t-deep: #93d98f; --t-btn: #2f8a3e; --t-btn-2: #4aa356; }
+:root[data-theme="dark"] [data-palette="indigo"] { --t: #8ea0f5; --t-2: #b5c2fa; --t-soft: #1d2240; --t-ink: #cdd6ff; --t-deep: #a3b3fa; --t-btn: #3b55c9; --t-btn-2: #5468d6; }
+:root[data-theme="dark"] [data-palette="rose"]   { --t: #f47a9f; --t-2: #f9a8c0; --t-soft: #3a1c26; --t-ink: #ffd0de; --t-deep: #f995b3; --t-btn: #c2285e; --t-btn-2: #d84574; }
+:root[data-theme="dark"] [data-palette="slate"]  { --t: #a9b8c4; --t-2: #c6d1da; --t-soft: #232a30; --t-ink: #d5dee6; --t-deep: #bcc8d2; --t-btn: #4f5b66; --t-btn-2: #66737f; }
+
+/* 装修：字体与圆角 */
+[data-font="hand"]  { font-family: var(--ff-hand); }
+[data-font="serif"] { font-family: var(--ff-serif); }
+[data-radius="sharp"] { --r-card: 10px; --r-block: 8px; --r-ctl: 6px; }
+
+/* 把语义 token 接到 Tailwind：bg-surface / text-ink / border-line / bg-t / text-t-ink … */
+@theme inline {
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-2: var(--line-2);
+  --color-gold: var(--gold);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn-soft: var(--warn-soft);
+  --color-warn-ink: var(--warn-ink);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-info: var(--info);
+  --color-t: var(--t);
+  --color-t-2: var(--t-2);
+  --color-t-soft: var(--t-soft);
+  --color-t-ink: var(--t-ink);
+  --color-t-deep: var(--t-deep);
+  --color-t-btn: var(--t-btn);
+  --color-t-btn-2: var(--t-btn-2);
+  --shadow-card: var(--elev-1);
+  --shadow-pop: var(--elev-2);
+  --radius-card: var(--r-card);
+  --radius-block: var(--r-block);
+  --radius-ctl: var(--r-ctl);
+  --font-sans: var(--ff-ui);
+  --font-hand: var(--ff-hand);
+  --font-serif: var(--ff-serif);
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--surface-2);
+    color: var(--ink);
+    font-family: var(--ff-ui);
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, h4, p, ul, ol { margin: 0; }
+  ul, ol { padding: 0; list-style: none; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  img { max-width: 100%; display: block; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--t); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+}
+
+/* ───────────── 页面底纹 ───────────── */
+.studio-bg {
+  background-color: var(--surface-2);
+  background-image:
+    radial-gradient(circle at 0 0, rgba(216, 98, 62, .08), transparent 35%),
+    radial-gradient(circle at 100% 100%, rgba(227, 163, 59, .1), transparent 35%);
+}
+.shop-bg {
+  background-color: var(--shop-bg);
+  background-image:
+    radial-gradient(circle at 20% 10%, rgba(180, 68, 42, .06), transparent 40%),
+    radial-gradient(circle at 80% 90%, rgba(227, 163, 59, .08), transparent 40%);
+}
+:root[data-theme="dark"] .studio-bg,
+:root[data-theme="dark"] .shop-bg { background-image: none; }
+
+/* ───────────── 店铺页 ───────────── */
+/* 店招：没有配图时是主题色渐变 + 顶部遮阳棚波浪边 + 右下角光斑 */
+.hero-awning::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 34px;
+  opacity: .9;
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .95) 0 28px, rgba(255, 255, 255, 0) 28px 56px);
+  -webkit-mask: radial-gradient(circle at 14px 34px, transparent 13px, #000 14px) 0 0 / 28px 34px repeat-x;
+  mask: radial-gradient(circle at 14px 34px, transparent 13px, #000 14px) 0 0 / 28px 34px repeat-x;
+}
+.hero-awning::after {
+  content: "";
+  position: absolute;
+  right: -40px;
+  bottom: -60px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .12);
+}
+.hero-shade { background: linear-gradient(180deg, rgba(0, 0, 0, .18) 0%, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, .55) 100%); }
+.hero-shade.plain { background: linear-gradient(180deg, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, .12) 100%); }
+/* 市集总览的遮阳棚：奶油色和金色相间 */
+.hero-awning.gold::before {
+  height: 40px;
+  opacity: 1;
+  background: repeating-linear-gradient(90deg, #fff6ea 0 34px, #e3a33b 34px 68px);
+  -webkit-mask: radial-gradient(circle at 17px 40px, transparent 16px, #000 17px) 0 0 / 34px 40px repeat-x;
+  mask: radial-gradient(circle at 17px 40px, transparent 16px, #000 17px) 0 0 / 34px 40px repeat-x;
+}
+
+.qr-canvas { image-rendering: pixelated; }
+
+@keyframes pulse-dot { 50% { opacity: .35; } }
+.dot-pulse { animation: pulse-dot 1.8s ease-in-out infinite; }
+
+@keyframes rec-ring { 50% { box-shadow: 0 0 0 8px rgba(194, 59, 43, .18); } }
+.rec-ring { animation: rec-ring 1.2s ease-in-out infinite; }
+
+/* ───────────── 开店台 ───────────── */
+/* 手机外壳：里面直接渲染真实的店铺组件（同一套渲染器），不再用 iframe */
+.phone-frame {
+  position: relative;
+  width: min(392px, 100%);
+  height: 780px;
+  border-radius: 46px;
+  background: #1d1410;
+  padding: 14px;
+  box-shadow: 0 30px 70px rgba(60, 30, 10, .28), inset 0 0 0 2px #3a2a20;
+}
+.phone-notch {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 120px;
+  height: 24px;
+  background: #1d1410;
+  border-radius: 0 0 16px 16px;
+  z-index: 3;
+}
+.phone-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 34px;
+  background: var(--shop-paper);
+  overflow: hidden;
+}
+.phone-scroll { height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+
+/* 对话气泡尾巴 */
+.bubble-me { border-bottom-right-radius: 5px; }
+.bubble-bot { border-bottom-left-radius: 5px; }
