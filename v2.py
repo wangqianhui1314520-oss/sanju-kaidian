@@ -2,7 +2,7 @@
 
 在 v1 零依赖基础上扩展。本机请求（127.0.0.1）保持免登录全权限，兼容比赛版与现场盒子；
 远程请求按会话区分运营方（admin）/摊主（owner）/顾客（guest）。
-数据仍是 JSON 文件，落在 store.DATA 下，随测试临时目录切换。
+数据落在 SQLite（store.conn()），随测试临时目录切换；老版本的 JSON 文件首次用库时自动导入一次。
 """
 import hashlib
 import json
@@ -11,6 +11,7 @@ import secrets
 import time
 from datetime import timedelta
 
+import db
 import extract
 import redline
 import store
@@ -23,32 +24,89 @@ LAYOUT_TYPES = ('hero', 'facts', 'products', 'ask', 'share', 'said', 'text', 'bo
 DEFAULT_LAYOUT = [{'type': t} for t in ('hero', 'facts', 'products', 'ask', 'share', 'said')]
 SESSION_TTL = 7 * 86400
 STAMP_REWARD = 6
+_legacy_checked = set()
 
 
 def _p(name):
     return store.DATA / name
 
 
-def _load(name, default):
-    try:
-        return json.loads(_p(name).read_text(encoding='utf-8'))
-    except (OSError, ValueError):
-        return default
+def _conn():
+    """数据库连接；第一次用某个数据目录时，顺手把老版本的 v2 JSON 文件导进来。"""
+    c = store.conn()
+    key = str(store.DATA)
+    if key not in _legacy_checked:
+        _legacy_checked.add(key)
+        import_legacy()
+    return c
 
 
-def _save(name, data):
-    store._atomic_write(_p(name), json.dumps(data, ensure_ascii=False))
+def import_legacy():
+    """把老版本的 markets/users/sessions/reservations/stamps JSON 导进数据库；只导一次。"""
+    c = db.connect(store.DATA)
+    if db.marked(c, 'legacy_v2'):
+        return 0
+    n = 0
+
+    def read(name):
+        try:
+            return json.loads(_p(name).read_text(encoding='utf-8'))
+        except (OSError, ValueError):
+            return None
+
+    with store._lock:
+        for m in (read('markets.json') or {}).get('markets', []):
+            if m.get('id'):
+                c.execute('INSERT INTO markets(id, doc) VALUES(?,?) ON CONFLICT(id) DO NOTHING',
+                          (m['id'], json.dumps(m, ensure_ascii=False)))
+                n += 1
+        for u in (read('users.json') or {}).get('users', []):
+            if u.get('id'):
+                c.execute('INSERT INTO users(id, doc) VALUES(?,?) ON CONFLICT(id) DO NOTHING',
+                          (u['id'], json.dumps(u, ensure_ascii=False)))
+                n += 1
+        for token, s in (read('sessions.json') or {}).items():
+            if s.get('userId'):
+                c.execute('INSERT INTO sessions(token, user_id, role, name, exp) VALUES(?,?,?,?,?) '
+                          'ON CONFLICT(token) DO NOTHING',
+                          (token, s['userId'], s.get('role', 'guest'), s.get('name', ''), s.get('exp', 0)))
+                n += 1
+        for sid, rows in (read('reservations.json') or {}).items():
+            for r in rows or []:
+                if r.get('id'):
+                    c.execute('INSERT INTO reservations(id, shop, doc, created_at) VALUES(?,?,?,?) '
+                              'ON CONFLICT(id) DO NOTHING',
+                              (r['id'], sid, json.dumps(r, ensure_ascii=False), r.get('createdAt')))
+                    n += 1
+        for sid, d in (read('stamps.json') or {}).items():
+            reward = int((d or {}).get('reward', STAMP_REWARD))
+            c.execute('INSERT INTO stamp_shops(shop, reward) VALUES(?,?) ON CONFLICT(shop) DO NOTHING', (sid, reward))
+            for code, card in ((d or {}).get('cards') or {}).items():
+                c.execute('INSERT INTO stamp_cards(shop, code, count, updated_at) VALUES(?,?,?,?) '
+                          'ON CONFLICT(shop, code) DO NOTHING',
+                          (sid, code, int(card.get('count', 0)), card.get('updatedAt', '')))
+                n += 1
+        db.mark(c, 'legacy_v2', str(n))
+    return n
 
 
 # ---------- 市集 ----------
 
+def _put_market(c, m):
+    c.execute('INSERT INTO markets(id, doc) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET doc=excluded.doc',
+              (m['id'], json.dumps(m, ensure_ascii=False)))
+
+
 def markets():
-    d = _load('markets.json', None)
-    if not d:
-        d = {'markets': [{'id': 'lihuangpi-opc', 'name': extract.MARKET, 'place': '黎黄陂路',
-                          'modules': {'booking': True, 'stamp': True}, 'themeDefault': ''}]}
-        _save('markets.json', d)
-    return d['markets']
+    c = _conn()
+    rows = c.execute('SELECT doc FROM markets ORDER BY rowid').fetchall()
+    if not rows:
+        with store._lock:
+            _put_market(c, {'id': 'lihuangpi-opc', 'name': extract.MARKET, 'place': '黎黄陂路',
+                            'modules': {'booking': True, 'stamp': True}, 'themeDefault': ''})
+            c.commit()
+        rows = c.execute('SELECT doc FROM markets ORDER BY rowid').fetchall()
+    return [json.loads(r['doc']) for r in rows]
 
 
 def market(mid):
@@ -56,8 +114,7 @@ def market(mid):
 
 
 def save_market(mid, patch):
-    d = _load('markets.json', {'markets': markets()})
-    m = next((x for x in d['markets'] if x['id'] == mid), None)
+    m = next((x for x in markets() if x['id'] == mid), None)
     if not m:
         return None
     if textutil.soft(patch.get('name', '')).strip():
@@ -66,7 +123,10 @@ def save_market(mid, patch):
         m['modules'] = {k: bool(patch['modules'].get(k, True)) for k in ('booking', 'stamp')}
     if patch.get('themeDefault') in PALETTES or patch.get('themeDefault') == '':
         m['themeDefault'] = patch['themeDefault']
-    _save('markets.json', d)
+    with store._lock:
+        c = _conn()
+        _put_market(c, m)
+        c.commit()
     return m
 
 
@@ -74,11 +134,12 @@ def add_market(name, place):
     name = textutil.soft(name).strip()[:24]
     if not name:
         return None
-    d = _load('markets.json', {'markets': markets()})
     mid = 'mkt-' + secrets.token_hex(3)
-    d['markets'].append({'id': mid, 'name': name, 'place': textutil.soft(place or '').strip()[:24],
-                         'modules': {'booking': True, 'stamp': True}, 'themeDefault': ''})
-    _save('markets.json', d)
+    with store._lock:
+        c = _conn()
+        _put_market(c, {'id': mid, 'name': name, 'place': textutil.soft(place or '').strip()[:24],
+                        'modules': {'booking': True, 'stamp': True}, 'themeDefault': ''})
+        c.commit()
     return mid
 
 
@@ -89,11 +150,16 @@ def _hash(password, salt):
 
 
 def users():
-    return _load('users.json', {'users': []})['users']
+    return [json.loads(r['doc']) for r in _conn().execute('SELECT doc FROM users ORDER BY rowid').fetchall()]
 
 
 def _save_users(us):
-    _save('users.json', {'users': us})
+    with store._lock:
+        c = _conn()
+        c.execute('DELETE FROM users')
+        c.executemany('INSERT INTO users(id, doc) VALUES(?,?)',
+                      [(u['id'], json.dumps(u, ensure_ascii=False)) for u in us])
+        c.commit()
 
 
 def ensure_admin():
@@ -141,18 +207,28 @@ def login(phone, password):
     if not u or not secrets.compare_digest(u['pass'], _hash(password or '', u['salt'])):
         return None
     token = secrets.token_urlsafe(24)
-    ss = _load('sessions.json', {})
     now = time.time()
-    ss = {k: v for k, v in ss.items() if v.get('exp', 0) > now}
-    ss[token] = {'userId': u['id'], 'role': u['role'], 'name': u['name'], 'exp': now + SESSION_TTL}
-    _save('sessions.json', ss)
+    with store._lock:
+        c = _conn()
+        c.execute('DELETE FROM sessions WHERE exp <= ?', (now,))
+        c.execute('INSERT INTO sessions(token, user_id, role, name, exp) VALUES(?,?,?,?,?)',
+                  (token, u['id'], u['role'], u.get('name', ''), now + SESSION_TTL))
+        c.commit()
     return token, u
 
 
 def logout(token):
-    ss = _load('sessions.json', {})
-    ss.pop(token, None)
-    _save('sessions.json', ss)
+    with store._lock:
+        c = _conn()
+        c.execute('DELETE FROM sessions WHERE token=?', (token,))
+        c.commit()
+
+
+def _session(token):
+    row = _conn().execute('SELECT user_id, role, name, exp FROM sessions WHERE token=?', (token,)).fetchone()
+    if not row or row['exp'] <= time.time():
+        return None
+    return {'userId': row['user_id'], 'role': row['role'], 'name': row['name'] or '', 'exp': row['exp']}
 
 
 def actor(handler):
@@ -160,9 +236,9 @@ def actor(handler):
     cookie = handler.headers.get('Cookie', '') or ''
     m = re.search(r'santou_sess=([A-Za-z0-9_\-]+)', cookie)
     if m:
-        s = _load('sessions.json', {}).get(m.group(1))
-        if s and s.get('exp', 0) > time.time():
-            return {'role': s['role'], 'userId': s['userId'], 'name': s.get('name', ''), 'token': m.group(1)}
+        s = _session(m.group(1))
+        if s:
+            return {'role': s['role'], 'userId': s['userId'], 'name': s['name'], 'token': m.group(1)}
     if handler.is_owner():
         return {'role': 'local', 'userId': None, 'name': '本机摊主', 'token': None}
     return {'role': 'guest', 'userId': None, 'name': '', 'token': None}
@@ -238,7 +314,8 @@ def verified_stamp(shop, by):
 def trace_view(shop):
     return {'id': shop['id'], 'shopName': shop['shopName'], 'owner': shop.get('owner', ''),
             'sentences': shop.get('sentences', []), 'verified': shop.get('verified'),
-            'source': shop.get('source', {}), 'redlineLog': shop.get('redlineLog', {}),
+            'source': shop.get('source', {}), 'artModel': shop.get('artModel'),
+            'redlineLog': shop.get('redlineLog', {}),
             'products': [{'name': p['name'], 'price': p.get('price'), 'quote': p.get('quote', '')}
                          for p in shop.get('products', [])]}
 
@@ -284,13 +361,18 @@ def subscribe(shop, contact):
 # ---------- 留货单 ----------
 
 def reservations(sid):
-    return _load('reservations.json', {}).get(sid, [])
+    rows = _conn().execute('SELECT doc FROM reservations WHERE shop=? ORDER BY rowid', (sid,)).fetchall()
+    return [json.loads(r['doc']) for r in rows]
 
 
 def _save_reservations(sid, rows):
-    d = _load('reservations.json', {})
-    d[sid] = rows[-200:]
-    _save('reservations.json', d)
+    rows = rows[-200:]
+    with store._lock:
+        c = _conn()
+        c.execute('DELETE FROM reservations WHERE shop=?', (sid,))
+        c.executemany('INSERT INTO reservations(id, shop, doc, created_at) VALUES(?,?,?,?)',
+                      [(r['id'], sid, json.dumps(r, ensure_ascii=False), r.get('createdAt')) for r in rows])
+        c.commit()
 
 
 def add_reservation(shop, body):
@@ -327,32 +409,36 @@ def set_reservation(sid, rid, action):
 
 # ---------- 集章 ----------
 
-def _stamps():
-    return _load('stamps.json', {})
-
-
 def stamp_card(sid, code):
     code = re.sub(r'\D', '', code or '')[:6]
     if not code:
         return None
-    d = _stamps()
-    shop = d.setdefault(sid, {'reward': STAMP_REWARD, 'cards': {}})
-    card = shop['cards'].setdefault(code, {'count': 0, 'updatedAt': ''})
-    _save('stamps.json', d)
-    return {'code': code, 'count': card['count'], 'reward': shop['reward']}
+    with store._lock:
+        c = _conn()
+        c.execute('INSERT INTO stamp_shops(shop, reward) VALUES(?,?) ON CONFLICT(shop) DO NOTHING',
+                  (sid, STAMP_REWARD))
+        c.execute('INSERT INTO stamp_cards(shop, code, count, updated_at) VALUES(?,?,0,?) '
+                  'ON CONFLICT(shop, code) DO NOTHING', (sid, code, ''))
+        c.commit()
+        card = c.execute('SELECT count FROM stamp_cards WHERE shop=? AND code=?', (sid, code)).fetchone()
+        reward = c.execute('SELECT reward FROM stamp_shops WHERE shop=?', (sid,)).fetchone()['reward']
+    return {'code': code, 'count': card['count'], 'reward': reward}
 
 
 def stamp_confirm(sid, code):
     code = re.sub(r'\D', '', code or '')[:6]
-    d = _stamps()
-    shop = d.get(sid)
-    if not shop or code not in shop['cards']:
-        return None
-    card = shop['cards'][code]
-    card['count'] = min(shop['reward'], card['count'] + 1)
-    card['updatedAt'] = store.now_bj().isoformat(timespec='seconds')
-    _save('stamps.json', d)
-    return {'code': code, 'count': card['count'], 'reward': shop['reward']}
+    with store._lock:
+        c = _conn()
+        shop = c.execute('SELECT reward FROM stamp_shops WHERE shop=?', (sid,)).fetchone()
+        card = c.execute('SELECT count FROM stamp_cards WHERE shop=? AND code=?', (sid, code)).fetchone()
+        if not shop or not card:
+            return None
+        reward = shop['reward']
+        count = min(reward, card['count'] + 1)
+        c.execute('UPDATE stamp_cards SET count=?, updated_at=? WHERE shop=? AND code=?',
+                  (count, store.now_bj().isoformat(timespec='seconds'), sid, code))
+        c.commit()
+    return {'code': code, 'count': count, 'reward': reward}
 
 
 # ---------- 经营洞察：未答问题聚类 ----------

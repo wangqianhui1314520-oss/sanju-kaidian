@@ -1,4 +1,8 @@
-"""店铺存取。每家店一个 JSON 文件；写入先写临时文件再替换，断电也不会写坏。"""
+"""店铺存取。数据放在 SQLite 单文件库（data/santou.db），图片仍是文件。
+
+老版本的 JSON 文件（data/shops/*.json、questions.jsonl、stats.json）首次用库时会自动导入一次，
+导入后不再读写这些文件；图片仍然放在 data/images/ 下。
+"""
 import json
 import os
 import re
@@ -10,39 +14,57 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import db
+
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / 'data'
-SHOPS = DATA / 'shops'
+SHOPS = DATA / 'shops'          # 老版本的数据目录，只在导入时读
 IMAGES = DATA / 'images'
-QUESTIONS = DATA / 'questions.jsonl'
-STATS = DATA / 'stats.json'
+QUESTIONS = DATA / 'questions.jsonl'   # 老版本文件，只在导入时读
+STATS = DATA / 'stats.json'            # 老版本文件，只在导入时读
 SAMPLES = ROOT / 'samples'
 BJ = timezone(timedelta(hours=8))  # 北京时间，无夏令时
 ID_RE = re.compile(r'^[a-z0-9][a-z0-9-]{3,31}$')
 IMG_RE = re.compile(r'^[a-z0-9-]{4,80}\.(?:png|jpg|jpeg|webp)$')
 WEEKDAY = '一二三四五六日'
 _lock = threading.RLock()
+_legacy_checked = set()
 
 
 def now_bj():
     return datetime.now(BJ)
 
 
+def conn():
+    """当前数据目录的数据库连接；第一次用某个目录时，顺手把老 JSON 数据导进来。"""
+    c = db.connect(DATA)
+    key = str(Path(DATA).resolve())
+    if key not in _legacy_checked:
+        _legacy_checked.add(key)
+        import_legacy()
+    return c
+
+
+def _put_shop(c, shop):
+    doc = json.dumps(shop, ensure_ascii=False)
+    c.execute('INSERT INTO shops(id, doc, status, owner_id, market_id, sample, updated_at) VALUES(?,?,?,?,?,?,?) '
+              'ON CONFLICT(id) DO UPDATE SET doc=excluded.doc, status=excluded.status, owner_id=excluded.owner_id, '
+              'market_id=excluded.market_id, sample=excluded.sample, updated_at=excluded.updated_at',
+              (shop['id'], doc, shop.get('status'), shop.get('ownerId'), shop.get('marketId'),
+               1 if shop.get('sample') else 0, shop.get('updatedAt')))
+
+
 def new_id():
     alphabet = 'abcdefghjkmnpqrstuvwxyz23456789'
+    c = conn()
     while True:
         sid = 's' + ''.join(secrets.choice(alphabet) for _ in range(6))
-        if not (SHOPS / f'{sid}.json').exists():
+        if c.execute('SELECT 1 FROM shops WHERE id=?', (sid,)).fetchone() is None:
             return sid
 
 
-def _path(sid):
-    if not ID_RE.match(sid or ''):
-        raise KeyError(sid)
-    return SHOPS / f'{sid}.json'
-
-
 def _atomic_write(path, text):
+    """先写临时文件再替换，断电也不会写坏（现在只有脚本和兼容代码在用）。"""
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=path.parent, prefix='.tmp-')
     try:
@@ -58,20 +80,25 @@ def _atomic_write(path, text):
 
 
 def get(sid):
-    try:
-        p = _path(sid)
-    except KeyError:
+    if not ID_RE.match(sid or ''):
         return None
-    with _lock:
-        if not p.exists():
-            return None
-        return json.loads(p.read_text(encoding='utf-8'))
+    row = conn().execute('SELECT doc FROM shops WHERE id=?', (sid,)).fetchone()
+    if not row:
+        return None
+    try:
+        return json.loads(row['doc'])
+    except ValueError:
+        return None
 
 
 def save(shop):
+    if not ID_RE.match(shop.get('id') or ''):
+        raise KeyError(shop.get('id'))
     shop['updatedAt'] = int(time.time() * 1000)
     with _lock:
-        _atomic_write(_path(shop['id']), json.dumps(shop, ensure_ascii=False, indent=1))
+        c = conn()
+        _put_shop(c, shop)
+        c.commit()
     return shop
 
 
@@ -85,18 +112,22 @@ def delete(sid):
                 (IMAGES / name).unlink()
             except OSError:
                 pass
-        _path(sid).unlink()
+        c = conn()
+        for sql in ('DELETE FROM shops WHERE id=?', 'DELETE FROM questions WHERE shop=?',
+                    'DELETE FROM views WHERE shop=?', 'DELETE FROM reservations WHERE shop=?',
+                    'DELETE FROM stamp_cards WHERE shop=?', 'DELETE FROM stamp_shops WHERE shop=?'):
+            c.execute(sql, (sid,))
+        c.commit()
         return True
 
 
 def all_shops():
-    with _lock:
-        out = []
-        for p in SHOPS.glob('*.json'):
-            try:
-                out.append(json.loads(p.read_text(encoding='utf-8')))
-            except (OSError, ValueError):
-                continue
+    out = []
+    for row in conn().execute('SELECT doc FROM shops').fetchall():
+        try:
+            out.append(json.loads(row['doc']))
+        except ValueError:
+            continue
     out.sort(key=lambda s: (0 if s.get('sample') else 1, s.get('publishedAt') or s.get('createdAt') or 0))
     return out
 
@@ -132,24 +163,73 @@ def save_image(sid, slot, data, ext):
 
 
 def seed_samples():
-    """首次启动时放入 5 家虚构样例店铺（已有同名文件就不覆盖）。"""
+    """首次启动时放入 5 家虚构样例店铺（库里已有同名店铺就不覆盖）。"""
     src_shops = SAMPLES / 'shops'
     if not src_shops.exists():
         return 0
     n = 0
     with _lock:
-        SHOPS.mkdir(parents=True, exist_ok=True)
         IMAGES.mkdir(parents=True, exist_ok=True)
+        c = conn()
         for p in sorted(src_shops.glob('*.json')):
-            dst = SHOPS / p.name
-            if dst.exists():
+            try:
+                shop = json.loads(p.read_text(encoding='utf-8'))
+            except (OSError, ValueError):
                 continue
-            shop = json.loads(p.read_text(encoding='utf-8'))
+            if not isinstance(shop, dict) or not shop.get('id'):
+                continue
+            if c.execute('SELECT 1 FROM shops WHERE id=?', (shop['id'],)).fetchone():
+                continue
             for name in image_names(shop):
-                if (SAMPLES / 'images' / name).exists() and not (IMAGES / name).exists():
-                    shutil.copyfile(SAMPLES / 'images' / name, IMAGES / name)
-            dst.write_text(json.dumps(shop, ensure_ascii=False, indent=1), encoding='utf-8')
+                src = SAMPLES / 'images' / name
+                if src.exists() and not (IMAGES / name).exists():
+                    shutil.copyfile(src, IMAGES / name)
+            _put_shop(c, shop)
             n += 1
+        c.commit()
+    return n
+
+
+def import_legacy(data_dir=None):
+    """把老版本 JSON 数据导进数据库。每个数据目录只导一次，重复调用直接返回 0。"""
+    c = db.connect(data_dir or DATA)
+    if db.marked(c, 'legacy_store'):
+        return 0
+    n = 0
+    with _lock:
+        for p in sorted(Path(SHOPS).glob('*.json')):
+            try:
+                shop = json.loads(p.read_text(encoding='utf-8'))
+            except (OSError, ValueError):
+                continue
+            if not isinstance(shop, dict) or not ID_RE.match(shop.get('id') or ''):
+                continue
+            if c.execute('SELECT 1 FROM shops WHERE id=?', (shop['id'],)).fetchone():
+                continue
+            _put_shop(c, shop)
+            n += 1
+        qf = Path(QUESTIONS)
+        if qf.is_file():
+            for line in qf.read_text(encoding='utf-8').splitlines():
+                try:
+                    r = json.loads(line)
+                except ValueError:
+                    continue
+                c.execute('INSERT INTO questions(shop, q, a, known, source, at) VALUES(?,?,?,?,?,?)',
+                          (r.get('shop'), r.get('q', ''), r.get('a', ''), 1 if r.get('known') else 0,
+                           r.get('source'), r.get('at')))
+                n += 1
+        sf = Path(STATS)
+        if sf.is_file():
+            try:
+                stats = json.loads(sf.read_text(encoding='utf-8'))
+            except (OSError, ValueError):
+                stats = {}
+            for sid, count in (stats or {}).items():
+                c.execute('INSERT INTO views(shop, count) VALUES(?,?) '
+                          'ON CONFLICT(shop) DO UPDATE SET count=excluded.count', (sid, int(count)))
+                n += 1
+        db.mark(c, 'legacy_store', str(n))
     return n
 
 
@@ -235,44 +315,39 @@ def open_status(shop, now=None):
 # ---------- 顾客提问记录与浏览量 ----------
 
 def log_question(sid, question, answer, known, source):
-    rec = {'shop': sid, 'q': question[:200], 'a': answer[:400], 'known': bool(known),
-           'source': source, 'at': int(time.time() * 1000)}
     with _lock:
-        DATA.mkdir(parents=True, exist_ok=True)
-        with QUESTIONS.open('a', encoding='utf-8') as f:
-            f.write(json.dumps(rec, ensure_ascii=False) + '\n')
+        c = conn()
+        c.execute('INSERT INTO questions(shop, q, a, known, source, at) VALUES(?,?,?,?,?,?)',
+                  (sid, question[:200], answer[:400], 1 if known else 0, source, int(time.time() * 1000)))
+        c.commit()
 
 
 def questions(sid=None, limit=200):
-    if not QUESTIONS.exists():
-        return []
-    with _lock:
-        lines = QUESTIONS.read_text(encoding='utf-8').splitlines()
-    out = []
-    for line in lines:
-        try:
-            rec = json.loads(line)
-        except ValueError:
-            continue
-        if sid is None or rec.get('shop') == sid:
-            out.append(rec)
-    return out[-limit:]
+    c = conn()
+    if sid is None:
+        rows = c.execute('SELECT shop, q, a, known, source, at FROM questions ORDER BY id DESC LIMIT ?',
+                         (limit,)).fetchall()
+    else:
+        rows = c.execute('SELECT shop, q, a, known, source, at FROM questions WHERE shop=? ORDER BY id DESC LIMIT ?',
+                         (sid, limit)).fetchall()
+    out = [{'shop': r['shop'], 'q': r['q'], 'a': r['a'], 'known': bool(r['known']),
+            'source': r['source'], 'at': r['at']} for r in rows]
+    out.reverse()  # 对外仍然按时间正序，和老版本一致
+    return out
 
 
 def bump_view(sid):
     with _lock:
-        try:
-            stats = json.loads(STATS.read_text(encoding='utf-8'))
-        except (OSError, ValueError):
-            stats = {}
-        stats[sid] = stats.get(sid, 0) + 1
-        _atomic_write(STATS, json.dumps(stats, ensure_ascii=False))
-        return stats[sid]
+        c = conn()
+        c.execute('INSERT INTO views(shop, count) VALUES(?, 1) ON CONFLICT(shop) DO UPDATE SET count = count + 1',
+                  (sid,))
+        c.commit()
+        return c.execute('SELECT count FROM views WHERE shop=?', (sid,)).fetchone()['count']
 
 
 def views(sid=None):
-    try:
-        stats = json.loads(STATS.read_text(encoding='utf-8'))
-    except (OSError, ValueError):
-        stats = {}
-    return stats if sid is None else stats.get(sid, 0)
+    c = conn()
+    if sid is not None:
+        row = c.execute('SELECT count FROM views WHERE shop=?', (sid,)).fetchone()
+        return row['count'] if row else 0
+    return {r['shop']: r['count'] for r in c.execute('SELECT shop, count FROM views').fetchall()}
