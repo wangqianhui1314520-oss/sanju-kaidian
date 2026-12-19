@@ -195,8 +195,8 @@
 - 溯源页：新增「AI 使用说明」卡片，写明文字整理模型、配图模型、问答模型，以及本机当前配置的模型。
 
 ### 代码管理
-- 仓库已 `git init`（分支 `main`），按功能分批提交；`.gitignore` 排除 `.env`、`data/`（含数据库、账号、初始密码）、缓存与交付包。
-- 推送到 GitHub：`git remote add origin <仓库地址>` 之后 `git push -u origin main`（本机没装 `gh`，用 PAT 或 SSH key）。
+- 公开仓库：https://github.com/wangqianhui1314520-oss/sanju-kaidian （分支 `main`，按功能分批提交）。
+- `.gitignore` 排除 `.env`、`data/`（含数据库、账号、初始密码）、缓存与交付包，仓库里只有源码和文档。
 
 ## 已知限制
 - 手机扫码需要和电脑在同一个 Wi-Fi；没有部署公网。若有对外地址，填进 `.env` 的 `PUBLIC_BASE_URL`，二维码就会指向它。
