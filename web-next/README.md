@@ -57,6 +57,14 @@ node tests/smoke.mjs      # 或 npm run smoke
 - 截图默认存到 `%TEMP%\santou-next-shots`，可用 `SHOTS=目录` 改。
 - 联调全部在临时数据目录 + `--no-ai` 下完成。
 
+### 介绍视频
+
+```powershell
+npm run demo      # 真实 Chrome 走一遍全流程并录屏，输出 docs/demo-next.mp4
+```
+
+1920×1080、带光标和字幕、无声，约 110 秒；需要本机装有 Chrome 和 ffmpeg。脚本同样用临时数据目录，不碰真实数据。改流程后重录一遍即可。
+
 ## 四、架构：五个关键动作
 
 ### 1. 一份 schema，三处渲染
@@ -119,7 +127,7 @@ web-next/
 │  ├─ shop/       ShopRenderer + blocks/（hero facts products ask share said text booking stamp）
 │  ├─ market/ admin/ trace/ notfound/
 │  └─ styles/app.css
-├─ tests/         smoke.mjs（46 项端到端）、serve_isolated.py（临时数据目录启动器）
+├─ tests/         smoke.mjs（46 项端到端）、record_demo.mjs（录介绍视频）、serve_isolated.py（临时数据目录启动器）
 └─ dist/          构建产物（提交进仓库，启动器直接用）
 ```
 
