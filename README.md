@@ -87,10 +87,13 @@
 
 | 命令 | 内容 |
 |---|---|
-| `python -B -X utf8 -m unittest discover -s tests -t .` | 39 项（27 原有 + 12 v2）：中文数字、红线、规则抽取、原话核对、营业时间、规则回答 51 题、服务接口全流程与权限；v2 覆盖三端越权、自定义红线注入、留货/集章/日历/溯源、多市集隔离、管理台审核、经营洞察 |
+| `python -B -X utf8 -m unittest discover -s tests -t .` | 51 项（27 原有 + 12 v2 + 12 数据库）：中文数字、红线、规则抽取、原话核对、营业时间、规则回答 51 题、服务接口全流程与权限；v2 覆盖三端越权、自定义红线注入、留货/集章/日历/溯源、多市集隔离、管理台审核、经营洞察；数据库覆盖建表、读写、8 线程并发、留货集章、老数据导入 |
 | `python -B -X utf8 scripts/accuracy.py` | 店铺智能体准确率，AI 和规则两条路径，逐题写入 `交付资料/智能体准确率.txt` |
 | `node scripts/shots.mjs` | 用真实浏览器走一遍开店、看店、提问、市集、我的小店，并截图（先启动服务，建议手机可访问模式） |
 | `node scripts/shots_v2.mjs` | v2 全链路走查：开店 → 装修 → 留货/集章/订阅/问答 → 溯源 → 商户处理 → 管理台审核 → 远程登录，截图写入 `交付资料/截图_v2/`（先启动服务，`ADMIN_PASS` 传运营方密码） |
+| `node scripts/shots_v3.mjs` | v3 走查：浅色/深色双主题（桌面 + 手机）、管理台手机卡片布局、顾客端与溯源页的 AI 模型标注，截图写入 `交付资料/截图_v3/`（先启动服务，`ADMIN_PASS` 传运营方密码） |
+| `python -B -X utf8 scripts/migrate_sqlite.py` | 把老版本 JSON 数据导进 SQLite，并打印库内统计（幂等，可重复跑） |
+| `python -B -X utf8 scripts/export_json.py` | 把库里的数据导出成 JSON 备份（默认写到 `data/backup-时间戳/`） |
 | `python -B -X utf8 scripts/build_samples.py` | 用真实 AI 流程重新生成 5 家样例 |
 
 ## 五分钟演示
@@ -116,14 +119,16 @@
 ├── redline.py     商品描述不夸大：绝对化/夸大/功效说法、无依据背书词、无依据数字
 ├── agent.py       店铺智能体：AI 回答 + 出厂核对 + 规则兜底（参考摊主补充知识）
 ├── ai.py          云端模型网关（OpenAI 兼容），主备模型自动切换
-├── store.py       店铺存取、出摊时间与营业状态、提问记录
-├── web/           开店台、店铺页、市集总览、管理台、溯源页（原生 HTML/CSS/JS；二维码库 qrcode-generator，MIT）
+├── db.py          SQLite 存储层：单文件库、线程安全连接外壳、建表
+├── store.py       店铺存取（SQLite）、出摊时间与营业状态、提问记录
+├── web/           开店台、店铺页、市集总览、管理台、溯源页（原生 HTML/CSS/JS；theme.css 浅色/深色主题；二维码库 qrcode-generator，MIT）
+├── docs/API.md    接口契约与前后端分离部署说明
 ├── samples/       5 家虚构样例（三句话原话、上线资料、配图）与问答测试集
-├── tests/         自测（test_core 27 项 + test_v2 12 项）
-├── scripts/       准确率评测、浏览器走查截图（v1 + v2 全链路）、样例生成、v2 打包
-├── data/          运行数据（店铺、图片、提问记录、账号），不进交付包
+├── tests/         自测（test_core 27 项 + test_v2 12 项 + test_db 12 项）
+├── scripts/       准确率评测、浏览器走查截图（v1/v2/v3）、数据库迁移与导出、样例生成、v2 打包
+├── data/          运行数据（santou.db 数据库、图片、老版本 JSON），不进交付包
 ├── 优化方案.md / 全方位升级方案.md   三端拆分与 GitHub 组件落地方案
-└── 交付资料/      一页说明、截图、截图_v2（v2 全链路 18 张＋走查记录）、样例店铺、测试记录、准确率记录
+└── 交付资料/      一页说明、截图、截图_v2（v2 全链路 18 张＋走查记录）、截图_v3（主题/手机适配/模型标注 13 张＋走查记录）、样例店铺、测试记录、准确率记录
 ```
 
 ## v2 最终版升级
@@ -159,7 +164,43 @@
 ### GitHub 优秀项目参考
 `全方位升级方案.md` 核实并落地参考了 16 个开源组件的设计：Mercur（三端市集骨架）、Medusa（商务内核）、FastAPI（服务化）、Puck（可视化装修）、FunASR（方言语音）、Chatwoot（客服）、Cal.com（预订）、Casdoor（账号）、Umami（统计）、Meilisearch（搜索）、RAGFlow（知识中台）、Uptime Kuma / Playwright / Workbox（运维与质量）等。本机以零依赖原生方式实现同等能力，云端可按方案切换到这些组件扩容。
 
+## v3 升级：主题、数据库、工程化
+
+针对评审常问的几项（手机适配、明暗主题、AI 模型标注、前后端分离、数据库、代码管理）做的补齐，仍然**零第三方依赖、双击即可运行**。
+
+### 浅色 / 深色双主题
+- `web/theme-init.js` 在渲染前按「手动选择 > 系统偏好」写 `data-theme`，避免先白后暗闪一下；`web/theme.css` 只认 `data-theme="dark"`。
+- 开店台、店铺页、市集、溯源页、管理台右上角都有切换按钮，选择存在 `localStorage`；没手动选过时跟随系统变化。
+- 深色下品牌色拆成两套：`--t` 系列提亮做文字/描边，`--t-btn` 系列保持深色做白字按钮底；二维码强制白底保证扫得出来；AI 配图放在深色卡片上。
+- 走查截图见 `交付资料/截图_v3/`（桌面 + 手机 × 浅色/深色，共 13 张，含走查记录）。
+
+### 数据库（SQLite）
+- `db.py`：Python 自带 `sqlite3`，单文件 `data/santou.db`，WAL 模式；连接走线程安全外壳（多线程服务下并发读写不会报 `InterfaceError`）。
+- 表：`shops`（整份店铺 JSON 文档 + status / owner_id / market_id / sample / updated_at 列）、`questions`、`views`、`markets`、`users`、`sessions`、`reservations`、`stamp_shops`、`stamp_cards`、`meta`。
+- 图片仍是 `data/images/` 下的文件，不进库。
+- 老数据自动导入：首次用库时把 `data/shops/*.json`、`questions.jsonl`、`stats.json` 和 v2 的 JSON 各导一次，幂等；也可手动跑 `scripts/migrate_sqlite.py`，反向备份用 `scripts/export_json.py`。
+- 新增 12 项数据库自测（含 8 线程读写混合并发），全量 51 项通过。
+
+### 前后端分离
+- 前端是纯静态 `web/`，后端只出 `/api/*` JSON；页面可单独部署——页面里加 `window.SANTOU_API_BASE = 'https://后端地址'` 即可跨源调用（图片同走这个地址）。
+- 后端 `.env` 配 `SANTOU_ALLOW_ORIGIN=前端地址` 才放行跨源（含 `OPTIONS` 预检、CSP `connect-src`、会话 cookie 的 `SameSite=None; Secure`）；留空仍然只允许同源。
+- 接口契约见 `docs/API.md`。
+
+### 手机适配
+- 顾客店铺页、市集、溯源页本来就是移动优先；本次补齐**管理台**：≤640px 时表格改成卡片（每格用 `data-label` 显示字段名），统计卡两列，顶部栏换行。走查实测：表头隐藏、单元格变 flex。
+
+### AI 模型标注
+- 开店台：状态条显示「云端 AI · 模型名」，每次生成后标注「AI 整理 · 模型名 · 用时」。
+- 顾客店铺页：写明「文字由 X 整理；配图由 Y 生成（示意插画）」，没用云端模型时如实写「由规则整理」。
+- 溯源页：新增「AI 使用说明」卡片，写明文字整理模型、配图模型、问答模型，以及本机当前配置的模型。
+
+### 代码管理
+- 仓库已 `git init`（分支 `main`），按功能分批提交；`.gitignore` 排除 `.env`、`data/`（含数据库、账号、初始密码）、缓存与交付包。
+- 推送到 GitHub：`git remote add origin <仓库地址>` 之后 `git push -u origin main`（本机没装 `gh`，用 PAT 或 SSH key）。
+
 ## 已知限制
 - 手机扫码需要和电脑在同一个 Wi-Fi；没有部署公网。若有对外地址，填进 `.env` 的 `PUBLIC_BASE_URL`，二维码就会指向它。
 - 语音输入用的是浏览器自带的语音识别（Edge / Chrome 在线服务）；不支持的浏览器不显示话筒，照样能打字。
 - 规则兜底不懂英文商品名，商品“属性类”问题（如“什么糖做的”）可能答成商品介绍；云端 AI 正常时不受影响。
+- 深色主题在 Chrome/Edge 走查过（桌面 1440×900、手机 390×844），Safari 与更老的浏览器没有实测。
+- 数据库是单机单文件 SQLite，够比赛和单店/单市集用；多机部署要换成 PostgreSQL（见 `全方位升级方案.md`）。
