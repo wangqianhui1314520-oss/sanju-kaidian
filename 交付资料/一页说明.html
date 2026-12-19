@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>三句开店 · 一页说明</title>
+<style>
+  @page { size: A4; margin: 7mm 8mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; color: #2b2118; font-size: 9pt; line-height: 1.45; }
+  .head { background: linear-gradient(120deg, #8f331d, #b4442a 50%, #d8623e); color: #fff; border-radius: 12px; padding: 11px 16px 10px; position: relative; overflow: hidden; }
+  .head::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 8px; background: repeating-linear-gradient(90deg, #fff6ea 0 14px, #e3a33b 14px 28px); }
+  .head h1 { margin: 6px 0 2px; font-size: 18pt; letter-spacing: 1px; }
+  .head h1 small { font-size: 11pt; font-weight: 500; opacity: .9; margin-left: 8px; }
+  .head p { margin: 0; font-size: 9.2pt; opacity: .95; }
+  .tag { position: absolute; right: 14px; top: 18px; font-size: 9pt; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.4); padding: 2px 10px; border-radius: 99px; }
+  .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 9px 0; }
+  .flow div { background: #fbeae2; border-radius: 9px; padding: 5px 7px; font-size: 8.4pt; }
+  .flow b { display: block; color: #b4442a; font-size: 9.2pt; }
+  .grid { display: grid; grid-template-columns: 1.32fr 1fr; gap: 10px; }
+  h2 { font-size: 10.2pt; margin: 6px 0 3px; color: #8f331d; border-left: 4px solid #d8623e; padding-left: 7px; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.4pt; }
+  th, td { border-bottom: 1px solid #eadfd3; padding: 3px 4px; text-align: left; vertical-align: top; }
+  th { background: #fff4ec; color: #5a4738; font-weight: 700; }
+  td b { color: #2c8a57; }
+  ul { margin: 1px 0; padding-left: 15px; font-size: 8.6pt; }
+  li { margin: 1px 0; }
+  .box { background: #f6fbf7; border: 1px solid #cfe9d9; border-radius: 9px; padding: 4px 9px; font-size: 8.4pt; }
+  .box.warm { background: #fff8ec; border-color: #f1dcae; }
+  .shots { display: grid; grid-template-columns: 1.6fr 1fr; gap: 6px; align-items: start; }
+  .shots img { width: 100%; border-radius: 7px; border: 1px solid #eadfd3; display: block; }
+  .shots .col { display: grid; gap: 6px; }
+  .cap { font-size: 8pt; color: #8b7768; text-align: center; margin-top: 1px; }
+  .samples { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+  .samples span { background: #fff4ec; border: 1px solid #f0d6c6; border-radius: 99px; padding: 0 8px; font-size: 8.8pt; }
+  .foot { margin-top: 7px; font-size: 8.4pt; color: #8b7768; border-top: 1px dashed #eadfd3; padding-top: 5px; }
+  code { font-family: Consolas, monospace; font-size: 8.8pt; background: #f3ebe2; padding: 0 3px; border-radius: 3px; }
+</style>
+</head>
+<body>
+<div class="head">
+  <span class="tag">SAIG #30 · T06 社区与本地服务 · A 级 80 分</span>
+  <h1>三句开店<small>黎黄陂路 OPC 市集 · 摊主一句话开店</small></h1>
+  <p>摊主说三句话，AI 整理成店铺页、商品卡和会回答顾客的店铺智能体；摊主核对后一键上线，顾客扫码看店、提问。每一项都对得上原话，商品描述不夸大。</p>
+</div>
+
+<div class="flow">
+  <div><b>① 说三句话</b>我是谁、卖哪些多少钱、什么时候在怎么付款。可打字，也可点话筒直接说。</div>
+  <div><b>② AI 整理 + 对原话</b>云端模型抽取店铺资料，服务器逐项核对原话，自动删去夸大说法。</div>
+  <div><b>③ 核对、配图、确认</b>改字补价，AI 画手绘示意图或传实拍；勾选“没有夸大”。</div>
+  <div><b>④ 上线分享</b>店铺链接、二维码、可打印摊位码；店铺智能体开始接待顾客。</div>
+</div>
+
+<div class="grid">
+  <div>
+    <h2>评分项对照（实测）</h2>
+    <table>
+      <tr><th style="width:27%">评分项</th><th>做法与结果</th></tr>
+      <tr><td>三句话到上线 ≤10 分钟（35）</td><td>开店台从第一句开始计时。自动化走查：AI 整理 9–11 秒、AI 配图 4 张 15 秒，<b>第一句到上线 28 秒</b>；5 家样例整理+配图各 22–28 秒。真人只需再加上说话与核对的时间。</td></tr>
+      <tr><td>智能体回答准确（25）</td><td>只按摊主确认的资料答，没有的直说“摊主没提到”并转告摊主；AI 回答出厂前核对数字与夸大说法，不合格改用规则。<b>开发用 51 题 51/51，留出 25 题 25/25</b>（AI 路径）；AI 不可用时规则路径 51/51、23/25。</td></tr>
+      <tr><td>页面好看（20）</td><td>手机优先店铺页：店招、实时营业状态、商品卡、问问店铺、扫码分享；按类别配色；手绘风 AI 示意图（标注）或实拍；市集总览；1080×1520 摊位码海报。</td></tr>
+      <tr><td>说明完整（20）</td><td>README、本页、测试记录、逐题准确率、样例生成记录、5 分钟演示脚本。</td></tr>
+    </table>
+
+    <h2>红线：商品描述不夸大</h2>
+    <div class="box">
+      <ul>
+        <li>提示词只许用原话；服务器核对：商品要在原话里出现、价格须是原话数字、付款与时间对得上。</li>
+        <li>自动删去“最、第一、全网、100%、秒杀、治疗”等说法，原话没有的“手工、祖传、正宗、天然”等背书词与数字。</li>
+        <li>上线前再查摊主手改的字；摊主须勾选“内容都是我说的，没有夸大”。每件商品标出对应原话。</li>
+        <li>AI 配图只画手绘风插画并标「AI 示意图」，页面注明以实物为准。</li>
+      </ul>
+    </div>
+
+    <h2>大模型（云端，不用本地模型）</h2>
+    <div class="box warm">
+      文字 <code>deepseek-v4.1-flash-1214</code>（备用 <code>deepseek-v4.1-flash</code>、<code>qwen3.8-flash</code>）；配图 <code>qwen-image-2.0</code>（备用 <code>wan2.7-image</code>）。模型都不可用时由规则引擎开店和回答。密钥在本机 <code>.env</code>，不进交付包。
+    </div>
+
+    <h2>运行</h2>
+    <ul>
+      <li>Python 3.10+，无需其他包。双击 <code>启动三句开店.cmd</code> → http://127.0.0.1:8830/</li>
+      <li>手机扫码：<code>启动三句开店（手机可访问）.cmd</code>，手机连同一 Wi-Fi。摊主操作只认本机，顾客只能看店和提问（限流）。</li>
+      <li>自测 27 项全过：<code>python -B -X utf8 -m unittest discover -s tests</code></li>
+    </ul>
+    <h2>5 家虚构样例店铺</h2>
+    <div class="samples"><span>老周糖画</span><span>转角手冲</span><span>小满汉绣</span><span>阿芳多肉</span><span>阿杰手绘明信片</span></div>
+  </div>
+
+  <div>
+    <h2>关键界面</h2>
+    <div class="shots">
+      <div class="col">
+        <div><img src="截图/02_AI生成店铺_原话核对与红线自检.png" alt="核对店铺"><div class="cap">核对：红线自检、原话、实时预览</div></div>
+        <div><img src="截图/03_店铺上线_开店用时与扫码分享.png" alt="上线"><div class="cap">上线：开店用时、二维码</div></div>
+        <div><img src="截图/07_市集总览.png" alt="市集总览"><div class="cap">市集总览</div></div>
+      </div>
+      <div class="col">
+        <div><img src="截图/04_顾客手机_店铺页与商品卡.png" alt="店铺页"><div class="cap">顾客手机：店铺页</div></div>
+        <div><img src="截图/05_店铺智能体_按摊主原话回答.png" alt="问问店铺"><div class="cap">问问店铺：答不上就直说</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="foot">交付位置：赛道6/30/30-三句开店 ｜ 截图：交付资料/截图 ｜ 样例：交付资料/样例店铺 ｜ 测试：交付资料/测试记录.txt、智能体准确率.txt ｜ 样例店铺与摊主均为虚构，仅供比赛演示。</div>
+</body>
+</html>

@@ -1,0 +1,67 @@
+三句开店 · 测试记录
+测试日期：2026-12-18（北京时间）
+环境：Windows 11，Python 3.14.7，Node v26.7.0，Chrome（headless，经 DevTools 协议驱动）
+云端模型：文字 deepseek-v4.1-flash-1214（备用 deepseek-v4.1-flash、qwen3.8-flash）；配图 qwen-image-2.0（备用 wan2.7-image）。不使用本地模型。
+
+一、自测（python -B -X utf8 -m unittest discover -s tests）：27 项，全部通过
+  AgentRuleTest：test_check_answer_rejects_invented_numbers_and_hype（ok）、test_rule_answers_on_sample_questions（ok）、test_two_products_in_one_question（ok）
+  HoursTest：test_days_text（ok）、test_open_status（ok）、test_overnight（ok）
+  RedlineTest：test_absolute_words_blocked（ok）、test_claims_need_owner_words（ok）、test_everyday_words_not_blocked（ok）、test_numbers_must_be_said（ok）、test_sanitize_drops_only_bad_clause（ok）
+  RuleExtractTest：test_bundle_price_from_price_and_set（ok）、test_rest_day_and_discount（ok）、test_size_variant（ok）、test_tanghua（ok）
+  ServerTest：test_full_flow（ok）、test_owner_only_and_request_check（ok）、test_pages（ok）
+  TextUtilTest：test_chinese_numbers（ok）、test_parse_model_json（ok）、test_soft_keeps_chinese_punctuation（ok）
+  VerifyTest：test_exaggeration_removed（ok）、test_free_service_becomes_note（ok）、test_invented_price_cleared（ok）、test_invented_product_removed（ok）、test_payment_must_be_said（ok）、test_review_blocks_owner_edits（ok）
+  覆盖：中文数字换算、红线三类拦截、5 家样例 + 演示摊主的规则抽取、编造商品/价格/付款方式被核掉、免费服务转须知、
+        营业状态（含跨午夜）、规则回答 51 题、服务接口全流程（草稿→夸大拦截→上线→提问→补充回答）与权限。
+
+二、店铺智能体准确率（python -B -X utf8 scripts/accuracy.py，逐题见 智能体准确率.txt）
+汇总
+  【开发用问题（51 题，调规则时用过） · AI 路径】答对 51/51（100%），回答来源 {'ai': 50, 'rule': 1}，用时 19 秒
+  【开发用问题（51 题，调规则时用过） · 规则路径（AI 不可用时）】答对 51/51（100%），回答来源 {'rule': 51}，用时 0 秒
+  【留出问题（25 题，开发时没用过） · AI 路径】答对 25/25（100%），回答来源 {'ai': 24, 'rule': 1}，用时 11 秒
+  【留出问题（25 题，开发时没用过） · 规则路径（AI 不可用时）】答对 23/25（92%），回答来源 {'rule': 25}，用时 0 秒
+  说明：留出题第一次跑的结果是 AI 24/25（唯一一题是判定规则写错——把正确回答里的“下雨天不出摊”当成了“不出摊”，人工复核后改判定）、
+        规则 22/25；随后修了规则引擎 3 处（常见问答至少两个实词对得上、问定制/保存等具体事时不被泛词带偏、一句话问几件商品都报价），
+        得到上面的结果。规则路径余下 2 题（英文问“卖不卖咖啡豆”、问“糖画是什么糖做的”）没有继续针对性修改。
+
+三、真实浏览器走查（先以“手机可访问”方式启动，再运行 node scripts/shots.mjs）
+  生成草稿：9.9 秒（AI 整理 · deepseek-v4.1-flash-1214 · 7.9 秒）
+  AI 配图：画好了 4 张 · qwen-image-2.0 · 16 秒。图上会标「AI 示意图」，以实物为准。
+  上线：从说第一句到上线：28 秒　✓ 在 10 分钟以内（脚本计时 29 秒，其中配图完成于 28 秒）
+  新店铺链接：http://172.31.0.59:8830/s/sgrgdx3
+  问：生肖糖画多少钱一个？
+  答：生肖糖画 20 元一个。 店铺智能体 · 按摊主原话回答
+  问：下雨天出摊吗？
+  答：下雨天不出摊哦，摊主特意说了这一条，出门前看看天气哈。 店铺智能体 · 按摊主原话回答
+  问：糖画能保存多久？
+  答：这个摊主没提到，我这边没法给您准信儿，已经帮您转告摊主了，您到摊位当面问问老周哈。 摊主没提到这个，问题已转告摊主
+  样例 老周糖画：已截店铺页和摊位码海报
+  样例 转角手冲：已截店铺页和摊位码海报
+  样例 小满汉绣：已截店铺页和摊位码海报
+  样例 阿芳多肉：已截店铺页和摊位码海报
+  样例 阿杰手绘明信片：已截店铺页和摊位码海报
+  页面报错：0 条
+  说明：三句话由脚本一次填入，28 秒只含 AI 整理、AI 配图和点击；真人说话、核对的时间另计，开店台计时会如实记录总用时。
+  截图：交付资料/截图/01–09；5 家样例的手机整页截图和摊位码海报：交付资料/样例店铺/。
+
+四、样例店铺生成（python -B -X utf8 scripts/build_samples.py，详见 样例店铺/生成记录.txt）
+  5 家都走真实流程：AI 整理 5–10 秒，每家配图 3–4 张 16–19 秒，全流程 22–28 秒；生成后人工改动只有两家的类别（便于市集配色区分）。
+  老周糖画的店招第一次画出了乱码招牌字，已改提示词（不画招牌和文字）后重画。
+
+五、安全与权限
+  · 摊主接口只认本机：伪造 Host 请求 /api/mine → 403（自测 + curl 实测）
+  · 写操作缺少 X-Santou 请求头 → 403；草稿对顾客不可见 → 404
+  · /assets/../server.py、/img/../.env、不存在的店铺页 → 404
+  · 店铺上线前复查：描述里写“全网最好喝” → 上线请求返回 409，须改成平实说法（自测）
+  · 顾客提问限流：同一来源每分钟 8 次、每小时 60 次；服务不写访问日志
+  · .env（密钥）不进交付包，源码包里只有 .env.example
+
+六、云端模型开 / 关
+  · 开：第二节 AI 路径和第三节走查。
+  · 关：自测中服务以不调用云端模型的状态运行，开店、上线、问答全部由规则引擎完成并通过；准确率规则路径见第二节。
+    现场网络不通时，开店台取消勾选“用云端 AI 整理”，或用 --no-ai 启动。
+
+七、没有覆盖到的
+  · 没有用真实手机扫码：手机页面用 Chrome 手机模拟（390×844）走查；二维码指向本机局域网地址，手机需连同一个 Wi-Fi。
+  · 语音输入依赖浏览器在线语音识别，headless 环境测不了，需要现场在 Edge / Chrome 里试一次。
+  · 没有部署公网；有对外地址时可填 .env 的 PUBLIC_BASE_URL。

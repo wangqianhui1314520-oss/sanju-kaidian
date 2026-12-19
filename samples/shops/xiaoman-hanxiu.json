@@ -1,0 +1,131 @@
+{
+ "shopName": "小满汉绣",
+ "shopNameSuggested": true,
+ "owner": "小满",
+ "category": "手作文创",
+ "intro": "小满学了六年汉绣，在市集摆了一个汉绣小摊。",
+ "stallNo": "",
+ "products": [
+  {
+   "name": "汉绣书签",
+   "price": 35.0,
+   "unit": "张",
+   "priceNote": "",
+   "deal": "",
+   "desc": "手工绣的",
+   "quote": "汉绣书签35元一张，杯垫48元一个，胸针68元，都是手工绣的",
+   "emoji": "🔖",
+   "image": "xiaoman-hanxiu-p0-e01f71.jpg",
+   "imageAI": true
+  },
+  {
+   "name": "汉绣杯垫",
+   "price": 48.0,
+   "unit": "个",
+   "priceNote": "",
+   "deal": "",
+   "desc": "手工绣的",
+   "quote": "杯垫48元一个，胸针68元，都是手工绣的",
+   "emoji": "🧵",
+   "image": "xiaoman-hanxiu-p1-413c62.jpg",
+   "imageAI": true
+  },
+  {
+   "name": "汉绣胸针",
+   "price": 68.0,
+   "unit": "",
+   "priceNote": "",
+   "deal": "",
+   "desc": "手工绣的，一个要绣两天",
+   "quote": "胸针68元，都是手工绣的，一个胸针要绣两天",
+   "emoji": "🧵",
+   "image": "xiaoman-hanxiu-p2-c67a4c.jpg",
+   "imageAI": true
+  }
+ ],
+ "hours": [
+  {
+   "days": [
+    6,
+    7
+   ],
+   "start": "13:00",
+   "end": "19:00"
+  }
+ ],
+ "payment": [
+  "微信",
+  "支付宝",
+  "现金"
+ ],
+ "notes": [
+  "可提前三天预订绣名字"
+ ],
+ "faq": [
+  {
+   "q": "你学汉绣多久了？",
+   "a": "学了六年汉绣。"
+  },
+  {
+   "q": "什么时候出摊？",
+   "a": "周六周日下午一点到七点在。"
+  },
+  {
+   "q": "可以预订吗？",
+   "a": "可以，提前三天预订绣名字。"
+  },
+  {
+   "q": "都收哪些付款方式？",
+   "a": "微信、支付宝、现金都收。"
+  },
+  {
+   "q": "这些是手工绣的吗？",
+   "a": "都是手工绣的。"
+  },
+  {
+   "q": "一个胸针要绣多久？",
+   "a": "一个胸针要绣两天。"
+  },
+  {
+   "q": "书签多少钱？",
+   "a": "35元一张。"
+  },
+  {
+   "q": "杯垫多少钱？",
+   "a": "48元一个。"
+  },
+  {
+   "q": "胸针多少钱？",
+   "a": "68元。"
+  },
+  {
+   "q": "摊位在哪里？",
+   "a": "黎黄陂路 OPC 市集。"
+  }
+ ],
+ "theme": "teal",
+ "stall": "黎黄陂路 OPC 市集",
+ "hoursText": "周六、周日 13:00–19:00",
+ "id": "xiaoman-hanxiu",
+ "status": "online",
+ "sample": true,
+ "createdAt": 1797599174610,
+ "startedAt": null,
+ "sentences": [
+  "我叫小满，学了六年汉绣，在市集摆一个汉绣小摊。",
+  "汉绣书签35元一张，杯垫48元一个，胸针68元，都是手工绣的，一个胸针要绣两天。",
+  "周六周日下午一点到七点在，可以提前三天预订绣名字，微信支付宝现金都收。"
+ ],
+ "source": {
+  "source": "ai",
+  "model": "deepseek-v4.1-flash-1214",
+  "aiError": null,
+  "ms": 7277
+ },
+ "issues": [],
+ "banner": "xiaoman-hanxiu-b-9ecf54.jpg",
+ "bannerAI": true,
+ "timing": null,
+ "publishedAt": 1797599191046,
+ "updatedAt": 1797599191046
+}

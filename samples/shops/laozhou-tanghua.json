@@ -1,0 +1,131 @@
+{
+ "shopName": "老周糖画",
+ "shopNameSuggested": true,
+ "owner": "老周",
+ "category": "小吃饮品",
+ "intro": "老周在黎黄陂路市集摆糖画摊，做了二十年。",
+ "stallNo": "",
+ "products": [
+  {
+   "name": "糖画",
+   "price": 15.0,
+   "unit": "个",
+   "priceNote": "",
+   "deal": "",
+   "desc": "现场画大概三分钟",
+   "quote": "糖画15元一个",
+   "emoji": "🍭",
+   "image": "laozhou-tanghua-p0-6d175c.jpg",
+   "imageAI": true
+  },
+  {
+   "name": "生肖糖画",
+   "price": 20.0,
+   "unit": "个",
+   "priceNote": "",
+   "deal": "",
+   "desc": "",
+   "quote": "生肖糖画20元一个",
+   "emoji": "🍭",
+   "image": "laozhou-tanghua-p1-ff1f67.jpg",
+   "imageAI": true
+  },
+  {
+   "name": "龙须酥",
+   "price": 10.0,
+   "unit": "盒",
+   "priceNote": "",
+   "deal": "",
+   "desc": "",
+   "quote": "还有龙须酥，10元一盒",
+   "emoji": "🥮",
+   "image": "laozhou-tanghua-p2-ba0e82.jpg",
+   "imageAI": true
+  }
+ ],
+ "hours": [
+  {
+   "days": [
+    5,
+    6,
+    7
+   ],
+   "start": "14:00",
+   "end": "21:00"
+  }
+ ],
+ "payment": [
+  "微信",
+  "支付宝"
+ ],
+ "notes": [
+  "下雨天不出摊"
+ ],
+ "faq": [
+  {
+   "q": "你的摊位在哪里？",
+   "a": "在黎黄陂路市集。"
+  },
+  {
+   "q": "糖画多少钱一个？",
+   "a": "15元一个。"
+  },
+  {
+   "q": "生肖糖画多少钱一个？",
+   "a": "20元一个。"
+  },
+  {
+   "q": "画一个要等多久？",
+   "a": "现场画大概三分钟。"
+  },
+  {
+   "q": "除了糖画还有什么？",
+   "a": "还有龙须酥，10元一盒。"
+  },
+  {
+   "q": "一般几点出摊？",
+   "a": "周五到周日下午两点到晚上九点。"
+  },
+  {
+   "q": "可以微信或支付宝付款吗？",
+   "a": "微信、支付宝都可以。"
+  },
+  {
+   "q": "下雨天出摊吗？",
+   "a": "下雨天不出摊。"
+  },
+  {
+   "q": "做糖画多久了？",
+   "a": "做了二十年。"
+  },
+  {
+   "q": "龙须酥多少钱？",
+   "a": "龙须酥 10 元/盒。"
+  }
+ ],
+ "theme": "amber",
+ "stall": "黎黄陂路 OPC 市集",
+ "hoursText": "周五至周日 14:00–21:00",
+ "id": "laozhou-tanghua",
+ "status": "online",
+ "sample": true,
+ "createdAt": 1797599128523,
+ "startedAt": null,
+ "sentences": [
+  "我是老周，在黎黄陂路市集摆糖画摊，做了二十年。",
+  "糖画15元一个，生肖糖画20元一个，现场画大概三分钟；还有龙须酥，10元一盒。",
+  "周五到周日下午两点到晚上九点出摊，微信支付宝都可以，下雨天不出摊。"
+ ],
+ "source": {
+  "source": "ai",
+  "model": "deepseek-v4.1-flash-1214",
+  "aiError": null,
+  "ms": 6452
+ },
+ "issues": [],
+ "banner": "laozhou-tanghua-b-6bd1f2.jpg",
+ "bannerAI": true,
+ "timing": null,
+ "publishedAt": 1797599144925,
+ "updatedAt": 1797599580980
+}

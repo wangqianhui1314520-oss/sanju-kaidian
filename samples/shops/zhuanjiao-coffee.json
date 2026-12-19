@@ -1,0 +1,141 @@
+{
+ "shopName": "转角手冲",
+ "shopNameSuggested": false,
+ "owner": "小林",
+ "category": "小吃饮品",
+ "intro": "小林推咖啡车在黎黄陂路市集卖手冲咖啡，店名转角手冲。",
+ "stallNo": "",
+ "products": [
+  {
+   "name": "手冲咖啡",
+   "price": 25.0,
+   "unit": "杯",
+   "priceNote": "",
+   "deal": "",
+   "desc": "每周换一款豆子",
+   "quote": "手冲咖啡25元一杯，每周换一款豆子",
+   "emoji": "☕",
+   "image": "zhuanjiao-coffee-p0-eeea99.jpg",
+   "imageAI": true
+  },
+  {
+   "name": "冰美式",
+   "price": 18.0,
+   "unit": "",
+   "priceNote": "",
+   "deal": "",
+   "desc": "",
+   "quote": "冰美式18元",
+   "emoji": "☕",
+   "image": "zhuanjiao-coffee-p1-c4a1c7.jpg",
+   "imageAI": true
+  },
+  {
+   "name": "桂花拿铁",
+   "price": 22.0,
+   "unit": "",
+   "priceNote": "",
+   "deal": "",
+   "desc": "桂花是自己熬的糖浆",
+   "quote": "桂花拿铁22元，桂花是自己熬的糖浆",
+   "emoji": "☕",
+   "image": "zhuanjiao-coffee-p2-0c86d3.jpg",
+   "imageAI": true
+  }
+ ],
+ "hours": [
+  {
+   "days": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "start": "10:00",
+   "end": "18:00"
+  }
+ ],
+ "payment": [
+  "扫码"
+ ],
+ "notes": [
+  "自带杯子减2元"
+ ],
+ "faq": [
+  {
+   "q": "店叫什么名字？",
+   "a": "转角手冲。"
+  },
+  {
+   "q": "在哪里摆摊？",
+   "a": "黎黄陂路市集，推一辆咖啡车。"
+  },
+  {
+   "q": "摊主是谁？",
+   "a": "我是小林。"
+  },
+  {
+   "q": "手冲咖啡多少钱一杯？",
+   "a": "25元一杯。"
+  },
+  {
+   "q": "豆子会换吗？",
+   "a": "每周换一款豆子。"
+  },
+  {
+   "q": "冰美式多少钱？",
+   "a": "18元。"
+  },
+  {
+   "q": "桂花拿铁的桂花是什么？",
+   "a": "桂花是自己熬的糖浆。"
+  },
+  {
+   "q": "几点到几点营业？",
+   "a": "每天上午十点到下午六点。"
+  },
+  {
+   "q": "周一开吗？",
+   "a": "周一休息。"
+  },
+  {
+   "q": "怎么付款？",
+   "a": "可以扫码付款。"
+  },
+  {
+   "q": "桂花拿铁多少钱？",
+   "a": "桂花拿铁 22 元。"
+  },
+  {
+   "q": "有什么优惠？",
+   "a": "自带杯子减2元。"
+  }
+ ],
+ "theme": "amber",
+ "stall": "黎黄陂路 OPC 市集",
+ "hoursText": "每天（周一休息） 10:00–18:00",
+ "id": "zhuanjiao-coffee",
+ "status": "online",
+ "sample": true,
+ "createdAt": 1797599151216,
+ "startedAt": null,
+ "sentences": [
+  "我是小林，推一辆咖啡车在黎黄陂路市集卖手冲咖啡，店名叫转角手冲。",
+  "手冲咖啡25元一杯，每周换一款豆子；冰美式18元，桂花拿铁22元，桂花是自己熬的糖浆。",
+  "每天上午十点到下午六点，周一休息，可以扫码付款，自带杯子减2元。"
+ ],
+ "source": {
+  "source": "ai",
+  "model": "deepseek-v4.1-flash-1214",
+  "aiError": null,
+  "ms": 6288
+ },
+ "issues": [],
+ "banner": "zhuanjiao-coffee-b-d63434.jpg",
+ "bannerAI": true,
+ "timing": null,
+ "publishedAt": 1797599167330,
+ "updatedAt": 1797599167330
+}

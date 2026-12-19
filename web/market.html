@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#b4442a">
+<title>黎黄陂路 OPC 市集 · 三句开店</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/base.css">
+<link rel="stylesheet" href="/assets/market.css">
+</head>
+<body class="market-page">
+<header class="m-hero">
+  <div class="awning" aria-hidden="true"></div>
+  <div class="m-hero-in">
+    <p class="kicker">武汉 · 江岸 · 黎黄陂路</p>
+    <h1>OPC 市集</h1>
+    <p class="sub">一人一摊，摊主说三句话开的店。扫码看店，问问店铺智能体。</p>
+    <div class="counts" id="counts"></div>
+  </div>
+</header>
+<main class="m-main">
+  <div class="filters" id="filters" role="toolbar" aria-label="筛选"></div>
+  <div class="grid" id="grid" aria-live="polite"></div>
+  <section class="m-share">
+    <canvas id="marketQR" width="150" height="150" aria-label="市集总览二维码"></canvas>
+    <div><h2>把市集发给朋友</h2><p class="muted" id="marketUrl"></p><button class="btn small" id="copyMarket" type="button">复制链接</button></div>
+  </section>
+</main>
+<footer class="m-foot">三句开店 · 页面里的样例摊位和摊主都是虚构的，仅供比赛演示</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/assets/vendor/qrcode.min.js"></script>
+<script src="/assets/common.js"></script>
+<script src="/assets/market.js"></script>
+</body>
+</html>

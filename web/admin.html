@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>运营方管理台 · 三句开店</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/base.css">
+<link rel="stylesheet" href="/assets/v2.css">
+</head>
+<body>
+<div class="login-box hidden" id="loginBox">
+  <h1>运营方登录</h1>
+  <p class="muted small">管理整条街的市集：招商、审核、摊位与数据。</p>
+  <form class="v2-form" id="loginForm">
+    <label>账号<input id="lgPhone" value="admin" autocomplete="username"></label>
+    <label>密码<input id="lgPass" type="password" autocomplete="current-password" placeholder="运营方密码"></label>
+    <button class="btn primary" type="submit">登录</button>
+  </form>
+  <p class="login-hint">本机启动时控制台会打印初始密码（也存在 data/.admin_pass）。摊主账号由运营方在下方邀请生成。</p>
+  <p class="gen-status hidden" id="lgStatus" role="status"></p>
+</div>
+
+<div class="admin-wrap hidden" id="console">
+  <div class="admin-top">
+    <h1>市集运营方管理台</h1>
+    <span><span class="who-chip" id="whoChip"></span> <button class="btn small" id="logoutBtn" type="button">退出</button>
+      <a class="btn small" href="/market" target="_blank" rel="noopener">市集总览 ↗</a></span>
+  </div>
+  <div class="stat-grid" id="statGrid"></div>
+
+  <div class="admin-sec">
+    <h2>顾客最想知道什么（未答问题热力）</h2>
+    <div id="clusters"></div>
+  </div>
+
+  <div class="admin-sec">
+    <h2>店铺管理</h2>
+    <table class="admin-table">
+      <thead><tr><th>店铺</th><th>摊主</th><th>状态</th><th>可信</th><th>浏览</th><th>操作</th></tr></thead>
+      <tbody id="shopRows"></tbody>
+    </table>
+  </div>
+
+  <div class="admin-sec">
+    <h2>摊主管理</h2>
+    <div id="ownerList"></div>
+    <form class="inline-form" id="inviteForm">
+      <input id="ivName" maxlength="12" placeholder="摊主称呼，如 老周">
+      <input id="ivPhone" maxlength="20" placeholder="手机号（登录账号）">
+      <button class="btn primary small" type="submit">邀请入驻</button>
+    </form>
+    <p class="muted small" id="ivResult"></p>
+  </div>
+
+  <div class="admin-sec">
+    <h2>市集设置</h2>
+    <div id="marketList"></div>
+    <form class="inline-form" id="marketForm">
+      <input id="mkName" maxlength="24" placeholder="新市集名称">
+      <input id="mkPlace" maxlength="24" placeholder="地点（选填）">
+      <button class="btn small" type="submit">新建市集</button>
+    </form>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/assets/common.js"></script>
+<script src="/assets/v2.js"></script>
+<script src="/assets/admin.js"></script>
+</body>
+</html>

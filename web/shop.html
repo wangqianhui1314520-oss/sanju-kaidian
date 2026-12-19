@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#b4442a">
+<title>小店 · 黎黄陂路 OPC 市集</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/base.css">
+<link rel="stylesheet" href="/assets/shop.css">
+<link rel="stylesheet" href="/assets/v2.css">
+</head>
+<body class="shop-page">
+<div class="shop" id="shop" aria-busy="true">
+  <header class="hero" id="hero" data-block="hero">
+    <div class="hero-art" id="heroArt" aria-hidden="true"></div>
+    <div class="hero-shade" aria-hidden="true"></div>
+    <div class="hero-top">
+      <a href="/market" class="market-link" id="marketLink">黎黄陂路 OPC 市集</a>
+      <span class="hero-tags"><a class="trust-badge hidden" id="trustBadge" href="#"></a><span class="tag hidden" id="draftTag">预览 · 未上线</span><span class="tag hidden" id="sampleTag">虚构样例店铺</span></span>
+    </div>
+    <div class="hero-body">
+      <span class="cat" id="cat"></span>
+      <h1 id="name">正在打开小店…</h1>
+      <p class="owner" id="owner"></p>
+    </div>
+    <span class="ai-tag hidden" id="bannerTag">AI 示意图</span>
+  </header>
+
+  <section class="intro-card" data-block="facts">
+    <div class="status hidden" id="status"></div>
+    <p class="intro" id="intro"></p>
+    <ul class="facts" id="facts"></ul>
+    <div class="subscribe-row" id="subscribeRow">
+      <input id="subContact" maxlength="40" placeholder="留个微信或手机号，出摊提醒你（选填）" aria-label="订阅联系方式">
+      <button class="btn small" id="subBtn" type="button">订阅出摊</button>
+      <a class="btn small ghost" id="calLink" href="#">加入日历</a>
+    </div>
+  </section>
+
+  <section class="block" data-block="products" aria-labelledby="goodsTitle">
+    <div class="block-head"><h2 id="goodsTitle">在售</h2><span class="muted" id="goodsCount"></span></div>
+    <div class="cards" id="cards"></div>
+    <p class="fine hidden" id="aiNote">标着「AI 示意图」的是 AI 画的示意插画，以摊位实物为准。</p>
+  </section>
+
+  <section class="block ask" data-block="ask" aria-labelledby="askTitle">
+    <div class="block-head"><h2 id="askTitle">问问店铺</h2><span class="agent-tag">店铺智能体</span></div>
+    <p class="muted small">只按摊主说过的话回答；答不上会直说，并把问题转告摊主。</p>
+    <div class="chips" id="chips"></div>
+    <div class="chat" id="chat" aria-live="polite"></div>
+    <form class="ask-form" id="askForm" autocomplete="off">
+      <label class="sr-only" for="q">输入你的问题</label>
+      <input id="q" maxlength="200" placeholder="比如：几点出摊？能用支付宝吗？" enterkeyhint="send">
+      <button class="send" id="sendBtn" aria-label="发送"></button>
+    </form>
+  </section>
+
+  <section class="block hidden" data-block="booking" id="bookingBlock" aria-labelledby="bookTitle">
+    <div class="block-head"><h2 id="bookTitle">留货预订</h2><span class="muted small">到场付款 · 不在线收款</span></div>
+    <p class="muted small">先留一份，到摊位报联系方式取货付款。</p>
+    <form class="v2-form" id="reserveForm">
+      <div class="row2">
+        <label>商品<select id="rvProduct"></select></label>
+        <label>数量<input id="rvQty" type="number" min="1" max="20" value="1"></label>
+      </div>
+      <label>取货时间<input id="rvPickup" maxlength="40" placeholder="如：周六下午3点左右"></label>
+      <label>联系方式<input id="rvContact" maxlength="40" placeholder="微信或手机号，摊主好确认"></label>
+      <button class="btn primary" id="rvBtn" type="submit">留一份</button>
+    </form>
+    <p class="gen-status hidden" id="rvStatus" role="status"></p>
+  </section>
+
+  <section class="block hidden" data-block="stamp" id="stampBlock" aria-labelledby="stampTitle">
+    <div class="block-head"><h2 id="stampTitle">熟客集章</h2><span class="muted small" id="stampReward"></span></div>
+    <p class="muted small">买一次盖一章，把下面的集章码给摊主确认，集满有小礼。</p>
+    <div class="stamp-card">
+      <span class="stamp-code" id="stampCode">----</span>
+      <div class="stamp-dots" id="stampDots"></div>
+    </div>
+  </section>
+
+  <section class="block share" data-block="share" aria-labelledby="shareTitle">
+    <div class="share-row">
+      <div class="qr-box"><canvas id="qr" width="150" height="150" aria-label="本店二维码"></canvas></div>
+      <div class="share-text">
+        <h2 id="shareTitle">扫码分享</h2>
+        <p class="muted small" id="shareUrl"></p>
+        <div class="share-btns"><button class="btn small" id="copyLink" type="button">复制链接</button><button class="btn small" id="savePoster" type="button">保存摊位码</button></div>
+      </div>
+    </div>
+  </section>
+
+  <details class="block said" id="said" data-block="said">
+    <summary>摊主原话</summary>
+    <ol id="sentences"></ol>
+    <p class="muted small">这家店的页面由「三句开店」按这几句话整理，摊主核对确认后上线。<a id="traceLink" href="#">看逐项核对记录 →</a></p>
+  </details>
+
+  <footer class="foot">
+    <a href="/market">逛逛市集里的其他小摊 →</a>
+    <span>三句开店 · 摊主说三句话开的店</span>
+  </footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/assets/vendor/qrcode.min.js"></script>
+<script src="/assets/common.js"></script>
+<script src="/assets/v2.js"></script>
+<script src="/assets/shop.js"></script>
+</body>
+</html>
